@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AppSettings, StorageService } from '../services/storage';
+import { SpeechService } from '../services/speech';
 import { UserStats } from '../types/phrase';
 import { GrammarUserProgress } from '../types/grammar';
 import { VocabularyUserProgress } from '../types/vocabulary';
@@ -71,6 +72,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             StorageService.getVocabularyProgress(),
           ]);
         setSettings(loadedSettings);
+        SpeechService.setDefaultRate(loadedSettings.speechRate);
+        SpeechService.preloadVoices();
         setStats(loadedStats);
         setFavorites(loadedFavorites);
         setGrammarProgress(loadedGrammar);
@@ -121,6 +124,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateSettings = async (partial: Partial<AppSettings>) => {
     const updated = await StorageService.updateSettings(partial);
+    SpeechService.setDefaultRate(updated.speechRate);
     setSettings(updated);
   };
 

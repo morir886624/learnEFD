@@ -63,12 +63,6 @@ export default function HomeScreen() {
         <View style={styles.header}>
           <View style={styles.brandRow}>
             <AppLogo size={52} />
-            <View>
-              <Text style={[styles.appBrand, { color: themeColors.primary }]}>LearnEFD</Text>
-              <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
-                Français • English • دری (Dari)
-              </Text>
-            </View>
           </View>
 
           {/* Daily Streak Badge */}
@@ -447,17 +441,6 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-  },
-  appBrand: {
-    fontSize: 26,
-    fontWeight: '900',
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 2,
   },
   streakPill: {
     flexDirection: 'row',
