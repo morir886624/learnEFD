@@ -23,19 +23,20 @@ type TabBarProps = Parameters<NonNullable<React.ComponentProps<typeof Tabs>['tab
 const TAB_CONFIG: Record<
   string,
   {
-    label: string;
+    labelFr: string;
+    labelEn: string;
     Icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   }
 > = {
-  index: { label: 'Accueil', Icon: Home },
-  'grammar/index': { label: 'Grammaire', Icon: GraduationCap },
-  'phrases/index': { label: 'Pratique', Icon: BookOpen },
-  'favorites/index': { label: 'Favoris', Icon: Bookmark },
-  'settings/index': { label: 'Options', Icon: SettingsIcon },
+  index: { labelFr: 'Accueil', labelEn: 'Home', Icon: Home },
+  'grammar/index': { labelFr: 'Grammaire', labelEn: 'Grammar', Icon: GraduationCap },
+  'phrases/index': { labelFr: 'Pratique', labelEn: 'Practice', Icon: BookOpen },
+  'favorites/index': { labelFr: 'Favoris', labelEn: 'Favorites', Icon: Bookmark },
+  'settings/index': { labelFr: 'Options', labelEn: 'Settings', Icon: SettingsIcon },
 };
 
 export function CustomTabBar({ state, descriptors, emitter, navigateToTab, insets }: TabBarProps) {
-  const { themeColors, favorites, isDark } = useApp();
+  const { themeColors, favorites, isDark, isEn } = useApp();
   const safeInsets = useSafeAreaInsets();
   const bottomInset = Math.max(insets?.bottom ?? 0, safeInsets.bottom, 10);
 
@@ -67,7 +68,8 @@ export function CustomTabBar({ state, descriptors, emitter, navigateToTab, inset
           const config = TAB_CONFIG[route.name];
           if (!config) return null;
 
-          const { Icon, label } = config;
+          const { Icon, labelFr, labelEn } = config;
+          const label = isEn ? labelEn : labelFr;
           const isFavoritesTab = route.name === 'favorites/index';
           const badgeCount = isFavoritesTab ? favorites.length : 0;
 

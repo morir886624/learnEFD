@@ -14,7 +14,7 @@ interface GrammarTimelineProps {
 }
 
 export const GrammarTimeline: React.FC<GrammarTimelineProps> = ({
-  descriptionFr,
+  descriptionEn,
   descriptionDari,
   points,
 }) => {
@@ -57,12 +57,12 @@ export const GrammarTimeline: React.FC<GrammarTimelineProps> = ({
           <Clock size={16} color={themeColors.primary} />
         </View>
         <Text style={[styles.headerTitle, { color: themeColors.primary }]}>
-          LIGNE DU TEMPS VISUELLE
+          VISUAL TIMELINE
         </Text>
       </View>
 
       <Text style={[styles.description, { color: themeColors.textSecondary }]}>
-        {descriptionFr}
+        {descriptionEn}
       </Text>
       {descriptionDari ? (
         <Text style={[styles.descriptionDari, { color: themeColors.textMuted }]}>
@@ -77,16 +77,16 @@ export const GrammarTimeline: React.FC<GrammarTimelineProps> = ({
 
         {/* Labels: Past, Now, Future */}
         <View style={styles.timelineAxisLabels}>
-          <Text style={[styles.axisLabel, { color: themeColors.textMuted }]}>PASSÉ (Past)</Text>
+          <Text style={[styles.axisLabel, { color: themeColors.textMuted }]}>PAST</Text>
           <View style={[styles.nowPill, { backgroundColor: themeColors.accentLight }]}>
-            <Text style={[styles.nowLabel, { color: themeColors.accent }]}>MAINTENANT (Now)</Text>
+            <Text style={[styles.nowLabel, { color: themeColors.accent }]}>NOW</Text>
           </View>
-          <Text style={[styles.axisLabel, { color: themeColors.textMuted }]}>FUTUR (Future)</Text>
+          <Text style={[styles.axisLabel, { color: themeColors.textMuted }]}>FUTURE</Text>
         </View>
 
         {/* Interactive Points on Timeline */}
         <View style={styles.pointsRow}>
-          {points.map((pt, idx) => {
+          {points.map((pt) => {
             const isSelected = pt.id === activePoint?.id;
             return (
               <TouchableOpacity
@@ -120,7 +120,7 @@ export const GrammarTimeline: React.FC<GrammarTimelineProps> = ({
                     },
                   ]}
                 >
-                  {pt.labelFr || pt.label}
+                  {pt.label}
                 </Text>
               </TouchableOpacity>
             );
@@ -143,7 +143,8 @@ export const GrammarTimeline: React.FC<GrammarTimelineProps> = ({
             <View style={styles.detailBadge}>
               <CheckCircle size={14} color={themeColors.accent} />
               <Text style={[styles.detailBadgeText, { color: themeColors.accent }]}>
-                {activePoint.labelFr}
+                {activePoint.label}
+                {activePoint.labelDari ? ` • ${activePoint.labelDari}` : ''}
               </Text>
             </View>
             <TouchableOpacity
@@ -152,15 +153,12 @@ export const GrammarTimeline: React.FC<GrammarTimelineProps> = ({
               style={[styles.audioButton, { backgroundColor: themeColors.primary }]}
             >
               <Volume2 size={15} color="#FFFFFF" />
-              <Text style={styles.audioButtonText}>Écouter</Text>
+              <Text style={styles.audioButtonText}>Listen</Text>
             </TouchableOpacity>
           </View>
 
           <Text style={[styles.exampleEn, { color: themeColors.textPrimary }]}>
             {`"${activePoint.exampleEn}"`}
-          </Text>
-          <Text style={[styles.exampleFr, { color: themeColors.textSecondary }]}>
-            {activePoint.exampleFr}
           </Text>
           {activePoint.exampleDari ? (
             <Text style={[styles.exampleDari, { color: themeColors.textMuted }]}>

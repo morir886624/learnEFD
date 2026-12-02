@@ -292,7 +292,7 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                 { color: langDisplay === 'fr' ? themeColors.primary : themeColors.textMuted },
               ]}
             >
-              FR/EN
+              FR
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -436,9 +436,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
               <Text style={[styles.lessonTitleFr, { color: themeColors.textPrimary }]}>
                 {lesson.titleFr}
               </Text>
-              <Text style={[styles.lessonTitleEn, { color: themeColors.textSecondary }]}>
-                {lesson.titleEn}
-              </Text>
 
               {(langDisplay === 'dari' || langDisplay === 'both') && lesson.titleDari ? (
                 <Text style={[styles.lessonTitleDari, { color: themeColors.textMuted }]}>
@@ -447,14 +444,9 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
               ) : null}
 
               {(langDisplay === 'fr' || langDisplay === 'both') && (
-                <>
-                  <Text style={[styles.summaryFr, { color: themeColors.textPrimary }]}>
-                    {lesson.summaryFr}
-                  </Text>
-                  <Text style={[styles.summaryEn, { color: themeColors.textSecondary }]}>
-                    🇬🇧 {lesson.summaryEn}
-                  </Text>
-                </>
+                <Text style={[styles.summaryFr, { color: themeColors.textPrimary }]}>
+                  {lesson.summaryFr}
+                </Text>
               )}
 
               {(langDisplay === 'dari' || langDisplay === 'both') && lesson.summaryDari ? (
@@ -503,11 +495,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                 {lesson.formula.notesFr && (langDisplay === 'fr' || langDisplay === 'both') && (
                   <Text style={[styles.formulaNote, { color: themeColors.textSecondary }]}>
                     💡 {lesson.formula.notesFr}
-                  </Text>
-                )}
-                {lesson.formula.notesEn && (langDisplay === 'fr' || langDisplay === 'both') && (
-                  <Text style={[styles.formulaNote, { color: themeColors.textMuted }]}>
-                    🇬🇧 {lesson.formula.notesEn}
                   </Text>
                 )}
                 {lesson.formula.notesDari && (langDisplay === 'dari' || langDisplay === 'both') && (
@@ -596,7 +583,8 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                 >
                   <View style={styles.exampleTopRow}>
                     <Text style={[styles.exampleTag, { color: themeColors.primary }]}>
-                      {activeTimelinePoint.labelFr} ({activeTimelinePoint.labelEn})
+                      {activeTimelinePoint.labelFr}
+                      {activeTimelinePoint.labelDari ? ` • ${activeTimelinePoint.labelDari}` : ''}
                     </Text>
                     <TouchableOpacity
                       activeOpacity={0.75}
@@ -609,9 +597,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                   </View>
                   <Text style={[styles.exampleFrMain, { color: themeColors.textPrimary }]}>
                     {`"${activeTimelinePoint.exampleFr}"`}
-                  </Text>
-                  <Text style={[styles.exampleEnSub, { color: themeColors.textSecondary }]}>
-                    🇬🇧 {activeTimelinePoint.exampleEn}
                   </Text>
                   {(langDisplay === 'dari' || langDisplay === 'both') && (
                     <Text style={[styles.exampleDariSub, { color: themeColors.textMuted }]}>
@@ -721,9 +706,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                   <Text style={[styles.conceptFr, { color: themeColors.textPrimary }]}>
                     {activeComparisonItem.conceptFr}
                   </Text>
-                  <Text style={[styles.conceptEn, { color: themeColors.textSecondary }]}>
-                    🇬🇧 {activeComparisonItem.conceptEn}
-                  </Text>
                   {(langDisplay === 'dari' || langDisplay === 'both') && (
                     <Text style={[styles.conceptDari, { color: themeColors.textMuted }]}>
                       {activeComparisonItem.conceptDari}
@@ -746,9 +728,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                     </View>
                     <Text style={[styles.exampleFrMain, { color: themeColors.textPrimary }]}>
                       {`"${activeComparisonItem.exampleFr}"`}
-                    </Text>
-                    <Text style={[styles.exampleEnSub, { color: themeColors.textSecondary }]}>
-                      🇬🇧 {activeComparisonItem.exampleEn}
                     </Text>
                     {(langDisplay === 'dari' || langDisplay === 'both') && (
                       <Text style={[styles.exampleDariSub, { color: themeColors.textMuted }]}>
@@ -814,6 +793,11 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                     <Text style={[styles.compTitle, { color: themeColors.textPrimary }]}>
                       {lesson.chart.titleFr}
                     </Text>
+                    {(langDisplay === 'dari' || langDisplay === 'both') && lesson.chart.titleDari ? (
+                      <Text style={[styles.exampleDariSub, { color: themeColors.textMuted, marginTop: 2 }]}>
+                        {lesson.chart.titleDari}
+                      </Text>
+                    ) : null}
                   </View>
                   <View
                     style={[
@@ -853,21 +837,11 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                       <Text
                         style={[
                           styles.chartColHeader,
-                          { flex: 1.6, color: themeColors.textPrimary },
+                          { flex: 1.9, color: themeColors.textPrimary },
                         ]}
                       >
                         {lesson.chart.headers[1]}
                       </Text>
-                      {lesson.chart.headers[2] && (
-                        <Text
-                          style={[
-                            styles.chartColHeader,
-                            { flex: 1.3, color: themeColors.textPrimary },
-                          ]}
-                        >
-                          {lesson.chart.headers[2]}
-                        </Text>
-                      )}
                     </View>
 
                     {lesson.chart.rows.map((row, idx) => (
@@ -893,7 +867,7 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                             {row.col1}
                           </Text>
                         </View>
-                        <View style={{ flex: 1.6, paddingRight: 6 }}>
+                        <View style={{ flex: 1.9 }}>
                           <View style={styles.col2AudioRow}>
                             <Text style={[styles.chartCol2, { color: themeColors.textPrimary }]}>
                               {row.col2}
@@ -905,16 +879,12 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                               {row.notesFr}
                             </Text>
                           )}
-                        </View>
-                        {row.col3 && (
-                          <View style={{ flex: 1.3 }}>
-                            <Text
-                              style={[styles.chartCol3, { color: themeColors.textSecondary }]}
-                            >
-                              {row.col3}
+                          {(langDisplay === 'dari' || langDisplay === 'both') && row.notesDari && (
+                            <Text style={[styles.exampleDariSub, { color: themeColors.textMuted, marginTop: 2 }]}>
+                              {row.notesDari}
                             </Text>
-                          </View>
-                        )}
+                          )}
+                        </View>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -961,9 +931,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                           [{v.phonetic}]
                         </Text>
                       )}
-                      <Text style={[styles.vocabEn, { color: themeColors.textSecondary }]}>
-                        🇬🇧 {v.en}
-                      </Text>
                       {(langDisplay === 'dari' || langDisplay === 'both') && (
                         <Text style={[styles.vocabDari, { color: themeColors.textMuted }]}>
                           {v.dari}
@@ -1023,14 +990,9 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                     </View>
 
                     {(langDisplay === 'fr' || langDisplay === 'both') && (
-                      <>
-                        <Text style={[styles.ruleTextFr, { color: themeColors.textPrimary }]}>
-                          {rule.ruleFr}
-                        </Text>
-                        <Text style={[styles.ruleTextEn, { color: themeColors.textSecondary }]}>
-                          🇬🇧 {rule.ruleEn}
-                        </Text>
-                      </>
+                      <Text style={[styles.ruleTextFr, { color: themeColors.textPrimary }]}>
+                        {rule.ruleFr}
+                      </Text>
                     )}
 
                     {(langDisplay === 'dari' || langDisplay === 'both') && rule.ruleDari ? (
@@ -1058,10 +1020,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                           <Text style={styles.audioPillText}>FR</Text>
                         </TouchableOpacity>
                       </View>
-
-                      <Text style={[styles.exampleEnSub, { color: themeColors.textSecondary }]}>
-                        🇬🇧 {rule.exampleEn}
-                      </Text>
 
                       {(langDisplay === 'dari' || langDisplay === 'both') && rule.exampleDari ? (
                         <Text style={[styles.exampleDariSub, { color: themeColors.textMuted }]}>
@@ -1337,9 +1295,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                   <Text style={[styles.promptFr, { color: themeColors.textPrimary }]}>
                     {currentExercise.promptFr}
                   </Text>
-                  <Text style={[styles.promptEn, { color: themeColors.textSecondary }]}>
-                    🇬🇧 {currentExercise.promptEn}
-                  </Text>
                   {(langDisplay === 'dari' || langDisplay === 'both') && (
                     <Text style={[styles.promptDari, { color: themeColors.textMuted }]}>
                       {currentExercise.promptDari}
@@ -1379,14 +1334,9 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                           <Volume2 size={14} color="#FFFFFF" />
                         </TouchableOpacity>
                       </View>
-                      {(currentExercise as FrenchMultipleChoiceExercise).translationEn && (
-                        <Text style={[styles.exampleEnSub, { color: themeColors.textSecondary, marginTop: 4 }]}>
-                          🇬🇧 {(currentExercise as FrenchMultipleChoiceExercise).translationEn}
-                        </Text>
-                      )}
                       {(langDisplay === 'dari' || langDisplay === 'both') &&
                         (currentExercise as FrenchMultipleChoiceExercise).translationDari && (
-                          <Text style={[styles.exampleDariSub, { color: themeColors.textMuted }]}>
+                          <Text style={[styles.exampleDariSub, { color: themeColors.textMuted, marginTop: 4 }]}>
                             {(currentExercise as FrenchMultipleChoiceExercise).translationDari}
                           </Text>
                         )}
@@ -1460,21 +1410,18 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                 {/* 2. SENTENCE SCRAMBLE */}
                 {currentExercise.type === 'sentence-scramble' && (
                   <View style={styles.drillBody}>
-                    <View
-                      style={[
-                        styles.sentenceBox,
-                        { backgroundColor: themeColors.surfaceSubtle },
-                      ]}
-                    >
-                      <Text style={[styles.exampleEnSub, { color: themeColors.textPrimary, fontWeight: '700' }]}>
-                        🇬🇧 {(currentExercise as FrenchSentenceScrambleExercise).translationEn}
-                      </Text>
-                      {(langDisplay === 'dari' || langDisplay === 'both') && (
-                        <Text style={[styles.exampleDariSub, { color: themeColors.textSecondary }]}>
+                    {(currentExercise as FrenchSentenceScrambleExercise).translationDari ? (
+                      <View
+                        style={[
+                          styles.sentenceBox,
+                          { backgroundColor: themeColors.surfaceSubtle },
+                        ]}
+                      >
+                        <Text style={[styles.exampleDariSub, { color: themeColors.textPrimary, fontWeight: '700' }]}>
                           {(currentExercise as FrenchSentenceScrambleExercise).translationDari}
                         </Text>
-                      )}
-                    </View>
+                      </View>
+                    ) : null}
 
                     <View
                       style={[
@@ -1641,9 +1588,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                       <Text style={[styles.exampleFrMain, { color: themeColors.textPrimary }]}>
                         {`"${(currentExercise as FrenchDiscriminationExercise).targetMeaningFr}"`}
                       </Text>
-                      <Text style={[styles.exampleEnSub, { color: themeColors.textSecondary }]}>
-                        🇬🇧 {(currentExercise as FrenchDiscriminationExercise).targetMeaningEn}
-                      </Text>
                       {(langDisplay === 'dari' || langDisplay === 'both') && (
                         <Text style={[styles.exampleDariSub, { color: themeColors.textMuted }]}>
                           {(currentExercise as FrenchDiscriminationExercise).targetMeaningDari}
@@ -1745,9 +1689,6 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                     </View>
                     <Text style={styles.feedbackExplanation}>
                       {currentExercise.explanationFr}
-                    </Text>
-                    <Text style={[styles.feedbackExplanation, { marginTop: 4, color: '#475569' }]}>
-                      🇬🇧 {currentExercise.explanationEn}
                     </Text>
                     {(langDisplay === 'dari' || langDisplay === 'both') &&
                       currentExercise.explanationDari && (

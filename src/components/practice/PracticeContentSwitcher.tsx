@@ -19,7 +19,7 @@ export const PracticeContentSwitcher: React.FC<PracticeContentSwitcherProps> = (
   vocabFrCount,
   vocabEnCount,
 }) => {
-  const { themeColors } = useApp();
+  const { themeColors, isEn } = useApp();
 
   const handleSelect = (src: ContentSource) => {
     if (src === activeSource) return;
@@ -39,20 +39,21 @@ export const PracticeContentSwitcher: React.FC<PracticeContentSwitcherProps> = (
       count: phrasesCount,
       accent: themeColors.primary,
     },
-    {
-      id: 'vocab-fr',
-      flag: '🇫🇷',
-      title: 'Vocab FR',
-      count: vocabFrCount,
-      accent: themeColors.frAccent,
-    },
-    {
-      id: 'vocab-en',
-      flag: '🇬🇧',
-      title: 'Vocab EN',
-      count: vocabEnCount,
-      accent: themeColors.enAccent,
-    },
+    isEn
+      ? {
+          id: 'vocab-en',
+          flag: '🇬🇧',
+          title: 'Vocabulary',
+          count: vocabEnCount,
+          accent: themeColors.enAccent,
+        }
+      : {
+          id: 'vocab-fr',
+          flag: '🇫🇷',
+          title: 'Vocabulaire',
+          count: vocabFrCount,
+          accent: themeColors.frAccent,
+        },
   ];
 
   return (

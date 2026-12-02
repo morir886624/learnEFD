@@ -12,10 +12,13 @@ interface SearchBarProps {
 export const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onChangeText,
-  placeholder = 'Rechercher en français, anglais ou dari...',
+  placeholder,
 }) => {
-  const { themeColors } = useApp();
+  const { themeColors, isEn } = useApp();
   const [isFocused, setIsFocused] = useState(false);
+  const resolvedPlaceholder =
+    placeholder ??
+    (isEn ? 'Search in English or Dari...' : 'Rechercher en français ou dari...');
 
   return (
     <View
@@ -43,7 +46,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         onChangeText={onChangeText}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         placeholderTextColor={themeColors.textMuted}
         autoCorrect={false}
         clearButtonMode="while-editing"
@@ -52,7 +55,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         <TouchableOpacity
           onPress={() => onChangeText('')}
           style={styles.clearBtn}
-          accessibilityLabel="Effacer la recherche"
+          accessibilityLabel={isEn ? 'Clear search' : 'Effacer la recherche'}
         >
           <X size={16} color={themeColors.textMuted} />
         </TouchableOpacity>

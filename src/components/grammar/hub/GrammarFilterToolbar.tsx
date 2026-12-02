@@ -40,7 +40,7 @@ export const GrammarFilterToolbar: React.FC<GrammarFilterToolbarProps> = ({
   totalFilteredCount,
   onResetFilters,
 }) => {
-  const { themeColors } = useApp();
+  const { themeColors, isEn } = useApp();
 
   const handleLevelSelect = (lvl: GrammarLevel | 'ALL') => {
     try {
@@ -52,11 +52,11 @@ export const GrammarFilterToolbar: React.FC<GrammarFilterToolbarProps> = ({
   };
 
   const levelOptions: { id: GrammarLevel | 'ALL'; label: string; color?: string }[] = [
-    { id: 'ALL', label: 'Tous Niveaux' },
-    { id: 'A1', label: LEVEL_LABELS.A1, color: LEVEL_COLORS.A1 },
-    { id: 'A2', label: LEVEL_LABELS.A2, color: LEVEL_COLORS.A2 },
-    { id: 'B1', label: LEVEL_LABELS.B1, color: LEVEL_COLORS.B1 },
-    { id: 'B2', label: LEVEL_LABELS.B2, color: LEVEL_COLORS.B2 },
+    { id: 'ALL', label: isEn ? 'All Levels' : 'Tous Niveaux' },
+    { id: 'A1', label: isEn ? 'A1 Beginner' : LEVEL_LABELS.A1, color: LEVEL_COLORS.A1 },
+    { id: 'A2', label: isEn ? 'A2 Elementary' : LEVEL_LABELS.A2, color: LEVEL_COLORS.A2 },
+    { id: 'B1', label: isEn ? 'B1 Intermediate' : LEVEL_LABELS.B1, color: LEVEL_COLORS.B1 },
+    { id: 'B2', label: isEn ? 'B2 Advanced' : LEVEL_LABELS.B2, color: LEVEL_COLORS.B2 },
   ];
 
   return (
@@ -183,7 +183,13 @@ export const GrammarFilterToolbar: React.FC<GrammarFilterToolbarProps> = ({
                 { color: themeColors.textSecondary },
               ]}
             >
-              {allExpanded ? 'Tout replier' : 'Tout déplier'}
+              {allExpanded
+                ? isEn
+                  ? 'Collapse all'
+                  : 'Tout replier'
+                : isEn
+                  ? 'Expand all'
+                  : 'Tout déplier'}
             </Text>
           </TouchableOpacity>
         )}
@@ -195,9 +201,12 @@ export const GrammarFilterToolbar: React.FC<GrammarFilterToolbarProps> = ({
           <Text
             style={[styles.resultsCountText, { color: themeColors.textPrimary }]}
           >
-            {totalFilteredCount} {totalFilteredCount === 1 ? 'unité trouvée' : 'unités trouvées'}
-            {selectedLevel !== 'ALL' && ` • Niveau ${selectedLevel}`}
-            {searchQuery.trim().length > 0 && ` • « ${searchQuery} »`}
+            {isEn
+              ? `${totalFilteredCount} ${totalFilteredCount === 1 ? 'unit found' : 'units found'}`
+              : `${totalFilteredCount} ${totalFilteredCount === 1 ? 'unité trouvée' : 'unités trouvées'}`}
+            {selectedLevel !== 'ALL' &&
+              (isEn ? ` • Level ${selectedLevel}` : ` • Niveau ${selectedLevel}`)}
+            {searchQuery.trim().length > 0 && ` • "${searchQuery}"`}
           </Text>
           {onResetFilters && (
             <TouchableOpacity onPress={onResetFilters}>
@@ -207,7 +216,7 @@ export const GrammarFilterToolbar: React.FC<GrammarFilterToolbarProps> = ({
                   { color: themeColors.primary },
                 ]}
               >
-                Réinitialiser
+                {isEn ? 'Reset' : 'Réinitialiser'}
               </Text>
             </TouchableOpacity>
           )}

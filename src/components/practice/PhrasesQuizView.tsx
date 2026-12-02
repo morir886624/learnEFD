@@ -22,22 +22,27 @@ interface Question {
 
 const TOTAL_QUESTIONS_PER_ROUND = 8;
 
-function generateQuizQuestions(lvl: Level | 'ALL', showPhonetics: boolean): Question[] {
+function generateQuizQuestions(
+  lvl: Level | 'ALL',
+  showPhonetics: boolean,
+  targetLanguage: 'en' | 'fr'
+): Question[] {
   const pool = PHRASES.filter((p) => lvl === 'ALL' || p.level === lvl);
   const shuffled = [...pool].sort(() => 0.5 - Math.random());
   const roundPhrases = shuffled.slice(0, Math.min(TOTAL_QUESTIONS_PER_ROUND, shuffled.length));
 
   return roundPhrases.map((phrase) => {
-    const modes: { prompt: 'fr' | 'en'; target: 'dari' | 'fr' | 'en' }[] = [
-      { prompt: 'fr', target: 'dari' },
-      { prompt: 'en', target: 'fr' },
-      { prompt: 'fr', target: 'en' },
+    const modes: { prompt: 'fr' | 'en' | 'dari'; target: 'dari' | 'fr' | 'en' }[] = [
+      { prompt: targetLanguage, target: 'dari' },
+      { prompt: 'dari', target: targetLanguage },
     ];
     const mode = modes[Math.floor(Math.random() * modes.length)];
 
-    const correctText =
-      mode.target === 'dari' ? phrase.dari : mode.target === 'en' ? phrase.en : phrase.fr;
-    const promptText = mode.prompt === 'fr' ? phrase.fr : phrase.en;
+    const getPhraseText = (p: Phrase, lang: 'fr' | 'en' | 'dari') =>
+      lang === 'dari' ? p.dari : lang === 'en' ? p.en : p.fr;
+
+    const correctText = getPhraseText(phrase, mode.target);
+    const promptText = getPhraseText(phrase, mode.prompt);
 
     const otherPhrases = pool.filter((p) => p.id !== phrase.id);
     const shuffledOthers = [...otherPhrases].sort(() => 0.5 - Math.random()).slice(0, 3);
@@ -49,7 +54,7 @@ function generateQuizQuestions(lvl: Level | 'ALL', showPhonetics: boolean): Ques
         secondaryText: mode.target === 'dari' && showPhonetics ? phrase.dariPhonetic : undefined,
       },
       ...shuffledOthers.map((p) => ({
-        text: mode.target === 'dari' ? p.dari : mode.target === 'en' ? p.en : p.fr,
+        text: getPhraseText(p, mode.target),
         isCorrect: false,
         secondaryText: mode.target === 'dari' && showPhonetics ? p.dariPhonetic : undefined,
       })),
@@ -66,19 +71,29 @@ function generateQuizQuestions(lvl: Level | 'ALL', showPhonetics: boolean): Ques
 }
 
 export const PhrasesQuizView: React.FC = () => {
-  const { themeColors, recordQuizScore, settings } = useApp();
+  const { themeColors, recordQuizScore, settings, targetLanguage, isEn } = useApp();
 
   const [selectedLevel, setSelectedLevel] = useState<Level | 'ALL'>('B1');
   const [questions, setQuestions] = useState<Question[]>(() =>
-    generateQuizQuestions('B1', settings.showPhonetics)
+    generateQuizQuestions('B1', settings.showPhonetics, targetLanguage)
   );
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [isQuizCompleted, setIsQuizCompleted] = useState(false);
 
+  const [prevLang, setPrevLang] = useState(targetLanguage);
+  if (targetLanguage !== prevLang) {
+    setPrevLang(targetLanguage);
+    setQuestions(generateQuizQuestions(selectedLevel, settings.showPhonetics, targetLanguage));
+    setCurrentQuestionIndex(0);
+    setSelectedOptionIndex(null);
+    setScore(0);
+    setIsQuizCompleted(false);
+  }
+
   const startQuiz = (lvl: Level | 'ALL' = selectedLevel) => {
-    setQuestions(generateQuizQuestions(lvl, settings.showPhonetics));
+    setQuestions(generateQuizQuestions(lvl, settings.showPhonetics, targetLanguage));
     setCurrentQuestionIndex(0);
     setSelectedOptionIndex(null);
     setScore(0);
@@ -157,7 +172,7 @@ export const PhrasesQuizView: React.FC = () => {
                   },
                 ]}
               >
-                {lvl === 'ALL' ? 'Tous Niveaux' : lvl}
+                {lvl === 'ALL' ? (isEn ? 'All Levels' : 'Tous Niveaux') : lvl}
               </Text>
             </TouchableOpacity>
           );
@@ -177,17 +192,23 @@ export const PhrasesQuizView: React.FC = () => {
         >
           <Award size={48} color={themeColors.primary} />
           <Text style={[styles.completedTitle, { color: themeColors.textPrimary }]}>
-            Partie Terminée !
+            {isEn ? 'Round Complete!' : 'Partie Terminée !'}
           </Text>
           <Text style={[styles.scoreText, { color: themeColors.primary }]}>
             {score} / {questions.length}
           </Text>
           <Text style={[styles.completedSubtitle, { color: themeColors.textSecondary }]}>
             {score === questions.length
-              ? 'Score parfait ! Votre maîtrise est impressionnante.'
+              ? isEn
+                ? 'Perfect score! Impressive mastery.'
+                : 'Score parfait ! Votre maîtrise est impressionnante.'
               : score >= questions.length / 2
-              ? 'Bon travail ! Continuez votre pratique quotidienne.'
-              : 'N’hésitez pas à réviser le mode Flashcards pour vous améliorer.'}
+                ? isEn
+                  ? 'Great job! Keep up your daily practice.'
+                  : 'Bon travail ! Continuez votre pratique quotidienne.'
+                : isEn
+                  ? 'Try reviewing with Flashcards mode to boost your recall.'
+                  : 'N’hésitez pas à réviser le mode Flashcards pour vous améliorer.'}
           </Text>
 
           <TouchableOpacity
@@ -196,7 +217,9 @@ export const PhrasesQuizView: React.FC = () => {
             style={[styles.retryBtn, { backgroundColor: themeColors.primary }]}
           >
             <RotateCcw size={18} color="#FFFFFF" />
-            <Text style={styles.retryBtnText}>Rejouer un round</Text>
+            <Text style={styles.retryBtnText}>
+              {isEn ? 'Play another round' : 'Rejouer un round'}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -243,12 +266,12 @@ export const PhrasesQuizView: React.FC = () => {
               <View style={styles.promptMeta}>
                 <LevelBadge level={currentQuestion.phrase.level} />
                 <Text style={[styles.langPromptLabel, { color: themeColors.textMuted }]}>
-                  Traduire en{' '}
+                  {isEn ? 'Translate into ' : 'Traduire en '}
                   {currentQuestion.targetLang === 'dari'
                     ? 'دری (Dari)'
                     : currentQuestion.targetLang === 'en'
-                    ? 'English'
-                    : 'Français'}
+                      ? 'English'
+                      : 'Français'}
                 </Text>
               </View>
 
@@ -356,8 +379,12 @@ export const PhrasesQuizView: React.FC = () => {
               >
                 <Text style={styles.nextBtnText}>
                   {currentQuestionIndex < questions.length - 1
-                    ? 'Question Suivante →'
-                    : 'Voir les résultats 🏆'}
+                    ? isEn
+                      ? 'Next Question →'
+                      : 'Question Suivante →'
+                    : isEn
+                      ? 'See results 🏆'
+                      : 'Voir les résultats 🏆'}
                 </Text>
               </TouchableOpacity>
             )}

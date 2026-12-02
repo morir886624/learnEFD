@@ -131,7 +131,7 @@ export const FrenchVocabSection: React.FC<FrenchVocabSectionProps> = ({ mode }) 
               setSearchQuery(txt);
               setVisibleCount(PAGE_SIZE);
             }}
-            placeholder="Rechercher un mot français, anglais ou دری..."
+            placeholder="Rechercher un mot français ou دری..."
           />
 
           <View style={styles.levelRow}>

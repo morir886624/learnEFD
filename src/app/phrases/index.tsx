@@ -28,8 +28,10 @@ export default function PracticeHubScreen() {
     source?: string;
   }>();
 
-  const { themeColors, stats, vocabularyProgress } = useApp();
+  const { themeColors, stats, vocabularyProgress, isEn } = useApp();
   const { contentMaxWidth } = useResponsive();
+
+  const targetVocabSource: ContentSource = isEn ? 'vocab-en' : 'vocab-fr';
 
   // Active Mode (Explorer, Flashcards, Quiz)
   const [activeMode, setActiveMode] = useState<PracticeMode>(
@@ -47,21 +49,25 @@ export default function PracticeHubScreen() {
     }
   }
 
-  // Active Content Source (Phrases, Vocab FR, Vocab EN)
+  // Active Content Source (Phrases or active language's Vocab)
   const [activeSource, setActiveSource] = useState<ContentSource>(
-    initialSource === 'vocab-fr' || initialSource === 'vocab-en' ? initialSource : 'phrases'
+    initialSource === 'vocab-fr' || initialSource === 'vocab-en'
+      ? targetVocabSource
+      : 'phrases'
   );
   const [prevSourceParam, setPrevSourceParam] = useState(initialSource);
   if (initialSource !== prevSourceParam) {
     setPrevSourceParam(initialSource);
-    if (
-      initialSource === 'phrases' ||
-      initialSource === 'vocab-fr' ||
-      initialSource === 'vocab-en'
-    ) {
-      setActiveSource(initialSource);
+    if (initialSource === 'phrases') {
+      setActiveSource('phrases');
+    } else if (initialSource === 'vocab-fr' || initialSource === 'vocab-en') {
+      setActiveSource(targetVocabSource);
     }
   }
+
+  // Keep vocab tab synced if user switches targetLanguage in Settings
+  const effectiveSource: ContentSource =
+    activeSource === 'phrases' ? 'phrases' : targetVocabSource;
 
   // Counts
   const totalPhrases = PHRASES.length;
@@ -76,6 +82,9 @@ export default function PracticeHubScreen() {
   const masteredVocabEn = ALL_VOCABULARY_ITEMS.filter((item) =>
     vocabularyProgress.masteredWordIds?.includes(item.id)
   ).length;
+
+  const activeVocabTotal = isEn ? totalVocabEn : totalVocabFr;
+  const activeVocabMastered = isEn ? masteredVocabEn : masteredVocabFr;
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
@@ -94,10 +103,12 @@ export default function PracticeHubScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.screenTitle, { color: themeColors.textPrimary }]}>
-                Studio Pratique & Vocabulaire
+                {isEn ? 'Practice & Vocabulary Studio' : 'Studio Pratique & Vocabulaire'}
               </Text>
               <Text style={[styles.screenSub, { color: themeColors.textSecondary }]}>
-                Phrases • Vocabulaire FR & EN • Flashcards 3D • Quiz
+                {isEn
+                  ? 'Phrases • English Vocabulary • 3D Flashcards • Quiz'
+                  : 'Phrases • Vocabulaire Français • Flashcards 3D • Quiz'}
               </Text>
             </View>
           </View>
@@ -128,27 +139,17 @@ export default function PracticeHubScreen() {
 
             <View style={styles.statItem}>
               <View style={styles.statIconRow}>
-                <Sparkles size={13} color={themeColors.frAccent} />
+                {isEn ? (
+                  <Award size={13} color={themeColors.enAccent} />
+                ) : (
+                  <Sparkles size={13} color={themeColors.frAccent} />
+                )}
                 <Text style={[styles.statValue, { color: themeColors.textPrimary }]}>
-                  {masteredVocabFr}/{totalVocabFr}
+                  {activeVocabMastered}/{activeVocabTotal}
                 </Text>
               </View>
               <Text style={[styles.statLabel, { color: themeColors.textMuted }]}>
-                Vocab FR
-              </Text>
-            </View>
-
-            <View style={[styles.statDivider, { backgroundColor: themeColors.cardBorder }]} />
-
-            <View style={styles.statItem}>
-              <View style={styles.statIconRow}>
-                <Award size={13} color={themeColors.enAccent} />
-                <Text style={[styles.statValue, { color: themeColors.textPrimary }]}>
-                  {masteredVocabEn}/{totalVocabEn}
-                </Text>
-              </View>
-              <Text style={[styles.statLabel, { color: themeColors.textMuted }]}>
-                Vocab EN
+                {isEn ? 'English Vocab' : 'Vocabulaire FR'}
               </Text>
             </View>
           </View>
@@ -159,9 +160,9 @@ export default function PracticeHubScreen() {
             onChangeMode={setActiveMode}
           />
 
-          {/* SECONDARY SWITCHER: 3 CONTENT SOURCES (PHRASES, VOCAB FR, VOCAB EN) */}
+          {/* SECONDARY SWITCHER: PHRASES + ACTIVE LANGUAGE VOCABULARY */}
           <PracticeContentSwitcher
-            activeSource={activeSource}
+            activeSource={effectiveSource}
             onChangeSource={setActiveSource}
             phrasesCount={totalPhrases}
             vocabFrCount={totalVocabFr}
@@ -170,7 +171,7 @@ export default function PracticeHubScreen() {
         </View>
 
         {/* ACTIVE CONTENT VIEW */}
-        {activeSource === 'phrases' && (
+        {effectiveSource === 'phrases' && (
           <>
             {activeMode === 'explorer' && <PhrasesExplorerView />}
             {activeMode === 'flashcards' && <PhrasesFlashcardsView />}
@@ -178,11 +179,11 @@ export default function PracticeHubScreen() {
           </>
         )}
 
-        {activeSource === 'vocab-fr' && (
+        {effectiveSource === 'vocab-fr' && (
           <FrenchVocabSection mode={activeMode} />
         )}
 
-        {activeSource === 'vocab-en' && (
+        {effectiveSource === 'vocab-en' && (
           <EnglishVocabSection mode={activeMode} />
         )}
       </ScrollView>

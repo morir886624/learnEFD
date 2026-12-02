@@ -8,7 +8,7 @@ import { Level } from '../../types/phrase';
 import { FlipCard } from '../phrases/FlipCard';
 
 export const PhrasesFlashcardsView: React.FC = () => {
-  const { themeColors, markPhrase } = useApp();
+  const { themeColors, markPhrase, isEn } = useApp();
 
   const [selectedLevel, setSelectedLevel] = useState<Level | 'ALL'>('ALL');
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -92,7 +92,7 @@ export const PhrasesFlashcardsView: React.FC = () => {
                   },
                 ]}
               >
-                {lvl === 'ALL' ? 'Tous Niveaux' : lvl}
+                {lvl === 'ALL' ? (isEn ? 'All Levels' : 'Tous Niveaux') : lvl}
               </Text>
             </TouchableOpacity>
           );
@@ -103,7 +103,11 @@ export const PhrasesFlashcardsView: React.FC = () => {
       {deck.length > 0 && (
         <View style={styles.progressContainer}>
           <Text style={[styles.progressText, { color: themeColors.textSecondary }]}>
-            Carte <Text style={{ fontWeight: '800', color: themeColors.textPrimary }}>{Math.min(currentIndex + 1, deck.length)}</Text> sur {deck.length}
+            {isEn ? 'Card ' : 'Carte '}
+            <Text style={{ fontWeight: '800', color: themeColors.textPrimary }}>
+              {Math.min(currentIndex + 1, deck.length)}
+            </Text>
+            {isEn ? ` of ${deck.length}` : ` sur ${deck.length}`}
           </Text>
           <View style={[styles.progressTrack, { backgroundColor: themeColors.surfaceSubtle }]}>
             <View
@@ -123,20 +127,24 @@ export const PhrasesFlashcardsView: React.FC = () => {
       {deck.length === 0 ? (
         <View style={[styles.completedCard, { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder }]}>
           <Text style={[styles.completedTitle, { color: themeColors.textPrimary }]}>
-            Aucune phrase
+            {isEn ? 'No phrases' : 'Aucune phrase'}
           </Text>
           <Text style={[styles.completedSub, { color: themeColors.textSecondary }]}>
-            Aucune phrase trouvée pour ce niveau de sélection.
+            {isEn
+              ? 'No phrases found for this selected level.'
+              : 'Aucune phrase trouvée pour ce niveau de sélection.'}
           </Text>
         </View>
       ) : isCompleted ? (
         <View style={[styles.completedCard, { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder }]}>
           <CheckCircle size={48} color="#16A34A" />
           <Text style={[styles.completedTitle, { color: themeColors.textPrimary }]}>
-            Félicitations !
+            {isEn ? 'Congratulations!' : 'Félicitations !'}
           </Text>
           <Text style={[styles.completedSub, { color: themeColors.textSecondary }]}>
-            Vous avez révisé toutes les cartes de cette sélection.
+            {isEn
+              ? 'You have reviewed every card in this selection.'
+              : 'Vous avez révisé toutes les cartes de cette sélection.'}
           </Text>
           <TouchableOpacity
             activeOpacity={0.85}
@@ -144,7 +152,9 @@ export const PhrasesFlashcardsView: React.FC = () => {
             style={[styles.restartBtn, { backgroundColor: themeColors.primary }]}
           >
             <RotateCcw size={16} color="#FFFFFF" />
-            <Text style={styles.restartBtnText}>Recommencer la pile</Text>
+            <Text style={styles.restartBtnText}>
+              {isEn ? 'Restart deck' : 'Recommencer la pile'}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -173,7 +183,9 @@ export const PhrasesFlashcardsView: React.FC = () => {
                 ]}
               >
                 <ChevronLeft size={18} color={themeColors.textPrimary} />
-                <Text style={[styles.navBtnText, { color: themeColors.textPrimary }]}>Précédente</Text>
+                <Text style={[styles.navBtnText, { color: themeColors.textPrimary }]}>
+                  {isEn ? 'Previous' : 'Précédente'}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -188,7 +200,13 @@ export const PhrasesFlashcardsView: React.FC = () => {
                 ]}
               >
                 <Text style={[styles.navBtnText, { color: themeColors.textPrimary }]}>
-                  {currentIndex >= deck.length - 1 ? 'Terminer' : 'Suivante'}
+                  {currentIndex >= deck.length - 1
+                    ? isEn
+                      ? 'Finish'
+                      : 'Terminer'
+                    : isEn
+                      ? 'Next'
+                      : 'Suivante'}
                 </Text>
                 <ChevronRight size={18} color={themeColors.textPrimary} />
               </TouchableOpacity>

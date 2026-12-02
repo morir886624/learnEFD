@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import {
   ArrowLeft,
   ArrowRight,
@@ -31,11 +31,11 @@ import { FrenchLessonView } from '../../components/grammar/FrenchLessonView';
 import { SpeechService } from '../../services/speech';
 
 type ActiveTab = 'learn' | 'practice';
-type LangDisplay = 'fr' | 'dari' | 'both';
+type LangDisplay = 'en' | 'dari' | 'both';
 
 export default function GrammarLessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { themeColors, isDark, grammarProgress, markGrammarLessonComplete } = useApp();
+  const { themeColors, isDark, grammarProgress, markGrammarLessonComplete, isEn } = useApp();
   const { contentMaxWidth } = useResponsive();
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('learn');
@@ -58,7 +58,14 @@ export default function GrammarLessonScreen() {
   const lesson = getLessonById(id || '');
 
   if (frenchLesson) {
+    if (isEn) {
+      return <Redirect href="/grammar" />;
+    }
     return <FrenchLessonView key={frenchLesson.id} lesson={frenchLesson} />;
+  }
+
+  if (lesson && !isEn) {
+    return <Redirect href="/grammar" />;
   }
 
   if (!lesson) {
@@ -66,13 +73,15 @@ export default function GrammarLessonScreen() {
       <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
         <View style={styles.notFoundContainer}>
           <Text style={[styles.notFoundTitle, { color: themeColors.textPrimary }]}>
-            Leçon introuvable
+            {isEn ? 'Lesson not found' : 'Leçon introuvable'}
           </Text>
           <TouchableOpacity
             onPress={handleBack}
             style={[styles.backHomeBtn, { backgroundColor: themeColors.primary }]}
           >
-            <Text style={styles.backHomeText}>Retour à la liste</Text>
+            <Text style={styles.backHomeText}>
+              {isEn ? 'Back to list' : 'Retour à la liste'}
+            </Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -123,6 +132,8 @@ export default function GrammarLessonScreen() {
     await markGrammarLessonComplete(lesson.id);
   };
 
+  const formulaNotesEn = lesson.formula?.notesEn || lesson.formula?.notes;
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
       {/* TOP NAV BAR */}
@@ -146,26 +157,26 @@ export default function GrammarLessonScreen() {
 
         <View style={styles.topBarCenter}>
           <Text numberOfLines={1} style={[styles.topBarTitle, { color: themeColors.textPrimary }]}>
-            Unité {lesson.unitNumber} • {lesson.titleFr}
+            Unit {lesson.unitNumber} • {lesson.titleEn}
           </Text>
         </View>
 
         {/* Language Display Toggle Pill */}
         <View style={[styles.langToggleGroup, { backgroundColor: themeColors.surfaceSubtle }]}>
           <TouchableOpacity
-            onPress={() => handleLangToggle('fr')}
+            onPress={() => handleLangToggle('en')}
             style={[
               styles.langPill,
-              langDisplay === 'fr' && { backgroundColor: themeColors.surface },
+              langDisplay === 'en' && { backgroundColor: themeColors.surface },
             ]}
           >
             <Text
               style={[
                 styles.langPillText,
-                { color: langDisplay === 'fr' ? themeColors.primary : themeColors.textMuted },
+                { color: langDisplay === 'en' ? themeColors.primary : themeColors.textMuted },
               ]}
             >
-              FR
+              EN
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -197,7 +208,7 @@ export default function GrammarLessonScreen() {
                 { color: langDisplay === 'both' ? themeColors.primary : themeColors.textMuted },
               ]}
             >
-              Tous
+              Both
             </Text>
           </TouchableOpacity>
         </View>
@@ -237,7 +248,7 @@ export default function GrammarLessonScreen() {
               },
             ]}
           >
-            Leçon & Règles
+            Lesson & Rules
           </Text>
         </TouchableOpacity>
 
@@ -265,7 +276,7 @@ export default function GrammarLessonScreen() {
               },
             ]}
           >
-            Pratique ({lesson.exercises.length})
+            Practice ({lesson.exercises.length})
           </Text>
           {isCompleted && (
             <View style={styles.completedTabDot}>
@@ -299,7 +310,7 @@ export default function GrammarLessonScreen() {
               <View style={styles.heroBadgeRow}>
                 <View style={[styles.unitBadge, { backgroundColor: themeColors.primaryLight }]}>
                   <Text style={[styles.unitBadgeText, { color: themeColors.primary }]}>
-                    UNITÉ {lesson.unitNumber}
+                    🇬🇧 UNIT {lesson.unitNumber}
                   </Text>
                 </View>
                 <View style={[styles.levelBadge, { backgroundColor: '#E0F2FE' }]}>
@@ -314,9 +325,6 @@ export default function GrammarLessonScreen() {
               </View>
 
               <Text style={[styles.lessonTitleFr, { color: themeColors.textPrimary }]}>
-                {lesson.titleFr}
-              </Text>
-              <Text style={[styles.lessonTitleEn, { color: themeColors.textSecondary }]}>
                 {lesson.titleEn}
               </Text>
 
@@ -328,9 +336,9 @@ export default function GrammarLessonScreen() {
               ) : null}
 
               {/* Summary */}
-              {(langDisplay === 'fr' || langDisplay === 'both') && (
+              {(langDisplay === 'en' || langDisplay === 'both') && (
                 <Text style={[styles.summaryFr, { color: themeColors.textSecondary }]}>
-                  {lesson.summaryFr}
+                  {lesson.summaryEn}
                 </Text>
               )}
               {(langDisplay === 'dari' || langDisplay === 'both') && lesson.summaryDari ? (
@@ -352,33 +360,33 @@ export default function GrammarLessonScreen() {
                 ]}
               >
                 <Text style={[styles.sectionTitle, { color: themeColors.primary }]}>
-                  FORMULES & STRUCTURES CLEFS
+                  KEY FORMULAS & STRUCTURES
                 </Text>
 
                 <View style={[styles.formulaRow, { backgroundColor: themeColors.surfaceSubtle }]}>
-                  <Text style={styles.formulaType}>Forme Affirmative (+)</Text>
+                  <Text style={styles.formulaType}>Affirmative Form (+)</Text>
                   <Text style={[styles.formulaText, { color: themeColors.textPrimary }]}>
                     {lesson.formula.affirmative}
                   </Text>
                 </View>
 
                 <View style={[styles.formulaRow, { backgroundColor: themeColors.surfaceSubtle }]}>
-                  <Text style={styles.formulaType}>Forme Négative (-)</Text>
+                  <Text style={styles.formulaType}>Negative Form (-)</Text>
                   <Text style={[styles.formulaText, { color: themeColors.textPrimary }]}>
                     {lesson.formula.negative}
                   </Text>
                 </View>
 
                 <View style={[styles.formulaRow, { backgroundColor: themeColors.surfaceSubtle }]}>
-                  <Text style={styles.formulaType}>Forme Interrogative (?)</Text>
+                  <Text style={styles.formulaType}>Question Form (?)</Text>
                   <Text style={[styles.formulaText, { color: themeColors.textPrimary }]}>
                     {lesson.formula.question}
                   </Text>
                 </View>
 
-                {lesson.formula.notesFr && (langDisplay === 'fr' || langDisplay === 'both') && (
+                {formulaNotesEn && (langDisplay === 'en' || langDisplay === 'both') && (
                   <Text style={[styles.formulaNote, { color: themeColors.textSecondary }]}>
-                    {lesson.formula.notesFr}
+                    {formulaNotesEn}
                   </Text>
                 )}
                 {lesson.formula.notesDari && (langDisplay === 'dari' || langDisplay === 'both') && (
@@ -420,7 +428,7 @@ export default function GrammarLessonScreen() {
               ]}
             >
               <Text style={[styles.sectionTitle, { color: themeColors.primary }]}>
-                RÈGLES PÉDAGOGIQUES DÉTAILLÉES
+                DETAILED GRAMMAR RULES
               </Text>
 
               {lesson.rules.map((rule, idx) => (
@@ -447,14 +455,14 @@ export default function GrammarLessonScreen() {
                     {rule.isAlert && (
                       <View style={[styles.alertPill, { backgroundColor: '#FEE2E2' }]}>
                         <CircleAlert size={12} color="#DC2626" />
-                        <Text style={styles.alertPillText}>RÈGLE CRUCIALE</Text>
+                        <Text style={styles.alertPillText}>KEY RULE</Text>
                       </View>
                     )}
                   </View>
 
-                  {(langDisplay === 'fr' || langDisplay === 'both') && (
+                  {(langDisplay === 'en' || langDisplay === 'both') && (
                     <Text style={[styles.ruleTextFr, { color: themeColors.textPrimary }]}>
-                      {rule.ruleFr}
+                      {rule.ruleEn}
                     </Text>
                   )}
 
@@ -478,12 +486,6 @@ export default function GrammarLessonScreen() {
                         <Volume2 size={13} color="#FFFFFF" />
                       </TouchableOpacity>
                     </View>
-
-                    {(langDisplay === 'fr' || langDisplay === 'both') && (
-                      <Text style={[styles.exampleFrText, { color: themeColors.textSecondary }]}>
-                        {rule.exampleFr}
-                      </Text>
-                    )}
 
                     {(langDisplay === 'dari' || langDisplay === 'both') && rule.exampleDari ? (
                       <Text style={[styles.exampleDariText, { color: themeColors.textMuted }]}>
@@ -509,7 +511,7 @@ export default function GrammarLessonScreen() {
                 <View style={styles.trapsHeader}>
                   <CircleAlert size={18} color="#D97706" />
                   <Text style={styles.trapsTitle}>
-                    {lesson.troublesomeNotes.titleFr || lesson.troublesomeNotes.titleEn}
+                    {lesson.troublesomeNotes.titleEn}
                   </Text>
                 </View>
 
@@ -524,7 +526,7 @@ export default function GrammarLessonScreen() {
                       <Text style={styles.trapRightText}>{p.right}</Text>
                     </View>
                     <Text style={[styles.trapExplanation, { color: themeColors.textSecondary }]}>
-                      {p.explanationFr}
+                      {p.explanationEn}
                     </Text>
                   </View>
                 ))}
@@ -539,7 +541,7 @@ export default function GrammarLessonScreen() {
             >
               <GraduationCap size={20} color="#FFFFFF" />
               <Text style={styles.practiceCtaText}>
-                Passer aux Exercices Interactifs ({lesson.exercises.length})
+                Start Interactive Exercises ({lesson.exercises.length})
               </Text>
             </TouchableOpacity>
 
@@ -562,7 +564,7 @@ export default function GrammarLessonScreen() {
                   { color: isCompleted ? '#16A34A' : themeColors.textSecondary },
                 ]}
               >
-                {isCompleted ? 'Leçon validée dans votre profil' : 'Marquer comme comprise'}
+                {isCompleted ? 'Lesson completed in your profile' : 'Mark as understood'}
               </Text>
             </TouchableOpacity>
 
@@ -585,7 +587,7 @@ export default function GrammarLessonScreen() {
                   numberOfLines={1}
                   style={[styles.unitNavText, { color: themeColors.textPrimary }]}
                 >
-                  {prevLesson ? `Unité ${prevLesson.unitNumber}` : 'Début'}
+                  {prevLesson ? `Unit ${prevLesson.unitNumber}` : 'Start'}
                 </Text>
               </TouchableOpacity>
 
@@ -603,7 +605,7 @@ export default function GrammarLessonScreen() {
               >
                 <Sparkles size={15} color="#059669" />
                 <Text style={[styles.unitNavText, { color: '#059669' }]}>
-                  Vocabulaire
+                  Vocabulary
                 </Text>
               </TouchableOpacity>
 
@@ -623,7 +625,7 @@ export default function GrammarLessonScreen() {
                   numberOfLines={1}
                   style={[styles.unitNavText, { color: themeColors.textPrimary }]}
                 >
-                  {nextLesson ? `Unité ${nextLesson.unitNumber}` : 'Fin'}
+                  {nextLesson ? `Unit ${nextLesson.unitNumber}` : 'End'}
                 </Text>
                 <ArrowRight size={16} color={themeColors.textPrimary} />
               </TouchableOpacity>
@@ -635,7 +637,7 @@ export default function GrammarLessonScreen() {
             <GrammarPracticeEngine
               key={lesson.id}
               lessonId={lesson.id}
-              lessonTitle={lesson.titleFr}
+              lessonTitle={lesson.titleEn}
               exercises={lesson.exercises}
               onComplete={() => {
                 // Done callback

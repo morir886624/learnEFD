@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -22,7 +22,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { useResponsive } from '../hooks/useResponsive';
 import { PHRASES } from '../data/phrases';
-import { ALL_GRAMMAR_LESSONS } from '../data/grammar';
+import { ALL_GRAMMAR_LESSONS, GRAMMAR_MODULES } from '../data/grammar';
 import { FRENCH_GRAMMAR_LESSONS, FRENCH_GRAMMAR_MODULES } from '../data/frenchGrammar';
 import { ALL_VOCABULARY_ITEMS, VOCABULARY_DECKS } from '../data/vocabulary';
 import {
@@ -33,7 +33,7 @@ import { PhraseCard } from '../components/phrases/PhraseCard';
 import { AppLogo } from '../components/common/AppLogo';
 
 export default function HomeScreen() {
-  const { themeColors, stats, favorites, grammarProgress, vocabularyProgress } = useApp();
+  const { themeColors, stats, favorites, grammarProgress, vocabularyProgress, isEn } = useApp();
   const { isTablet, contentMaxWidth } = useResponsive();
 
   // Consistent phrase of the day initialized once on mount
@@ -53,10 +53,37 @@ export default function HomeScreen() {
   const masteredCount = stats.masteredPhraseIds.length;
   const progressPercent = Math.min(100, Math.round((masteredCount / totalCount) * 100));
 
+  const activeGrammarLessons = isEn ? ALL_GRAMMAR_LESSONS : FRENCH_GRAMMAR_LESSONS;
+  const activeGrammarModules = isEn ? GRAMMAR_MODULES : FRENCH_GRAMMAR_MODULES;
+  const completedGrammarCount = useMemo(
+    () =>
+      activeGrammarLessons.filter((l) =>
+        grammarProgress.completedLessonIds.includes(l.id)
+      ).length,
+    [activeGrammarLessons, grammarProgress.completedLessonIds]
+  );
+
+  const activeVocabItems = isEn ? ALL_VOCABULARY_ITEMS : ALL_FRENCH_VOCABULARY_ITEMS;
+  const activeVocabDecks = isEn ? VOCABULARY_DECKS : FRENCH_VOCABULARY_DECKS;
+  const masteredVocabCount = useMemo(
+    () =>
+      activeVocabItems.filter((item) =>
+        vocabularyProgress.masteredWordIds.includes(item.id)
+      ).length,
+    [activeVocabItems, vocabularyProgress.masteredWordIds]
+  );
+
+  const vocabSource = isEn ? 'vocab-en' : 'vocab-fr';
+  const grammarAccent = isEn ? themeColors.enAccent : '#7C3AED';
+  const grammarBadgeBg = isEn ? themeColors.enLight : '#EDE9FE';
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
       <ScrollView
-        contentContainerStyle={[styles.scrollContent, { maxWidth: contentMaxWidth, alignSelf: 'center', width: '100%' }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { maxWidth: contentMaxWidth, alignSelf: 'center', width: '100%' },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* TOP BRAND HEADER */}
@@ -68,7 +95,9 @@ export default function HomeScreen() {
           {/* Daily Streak Badge */}
           <View style={[styles.streakPill, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B' }]}>
             <Flame size={20} color="#D97706" />
-            <Text style={styles.streakText}>{stats.streakDays} j de suite</Text>
+            <Text style={styles.streakText}>
+              {isEn ? `${stats.streakDays} day streak` : `${stats.streakDays} j de suite`}
+            </Text>
           </View>
         </View>
 
@@ -86,7 +115,7 @@ export default function HomeScreen() {
             <View style={styles.progressTitleGroup}>
               <TrendingUp size={20} color={themeColors.primary} />
               <Text style={[styles.progressTitle, { color: themeColors.textPrimary }]}>
-                Votre Progression globale
+                {isEn ? 'Your Overall Progress' : 'Votre Progression globale'}
               </Text>
             </View>
             <Text style={[styles.percentLabel, { color: themeColors.primary }]}>
@@ -108,81 +137,99 @@ export default function HomeScreen() {
           <View style={styles.levelRow}>
             <View style={[styles.levelStatBox, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Text style={[styles.levelStatNum, { color: '#16A34A' }]}>{a1Count}</Text>
-              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>A1 Débutant</Text>
+              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>
+                {isEn ? 'A1 Beginner' : 'A1 Débutant'}
+              </Text>
             </View>
             <View style={[styles.levelStatBox, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Text style={[styles.levelStatNum, { color: '#0284C7' }]}>{a2Count}</Text>
-              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>A2 Élémentaire</Text>
+              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>
+                {isEn ? 'A2 Elementary' : 'A2 Élémentaire'}
+              </Text>
             </View>
             <View style={[styles.levelStatBox, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Text style={[styles.levelStatNum, { color: '#7E22CE' }]}>{b1Count}</Text>
-              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>B1 Interm.</Text>
+              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>
+                {isEn ? 'B1 Interm.' : 'B1 Interm.'}
+              </Text>
             </View>
             <View style={[styles.levelStatBox, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Text style={[styles.levelStatNum, { color: '#D97706' }]}>{b2Count}</Text>
-              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>B2 Avancé</Text>
+              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>
+                {isEn ? 'B2 Advanced' : 'B2 Avancé'}
+              </Text>
             </View>
             <View style={[styles.levelStatBox, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Text style={[styles.levelStatNum, { color: themeColors.accent }]}>{masteredCount}</Text>
-              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>Maîtrisées</Text>
+              <Text style={[styles.levelStatName, { color: themeColors.textSecondary }]}>
+                {isEn ? 'Mastered' : 'Maîtrisées'}
+              </Text>
             </View>
           </View>
         </View>
 
-        {/* HERO GRAMMAR CARD (COMPLETE FRENCH GRAMMAR & ALL-IN-ONE) */}
+        {/* HERO GRAMMAR CARD (FOCUSED ON TARGET LANGUAGE) */}
         <TouchableOpacity
           activeOpacity={0.88}
-          onPress={() => router.push({ pathname: '/grammar', params: { lang: 'fr' } })}
+          onPress={() => router.push('/grammar')}
           style={[
             styles.bookHeroCard,
             {
               backgroundColor: themeColors.surface,
-              borderColor: '#7C3AED',
+              borderColor: grammarAccent,
               borderWidth: 1.5,
               marginBottom: 14,
             },
           ]}
         >
           <View style={styles.bookHeroTopRow}>
-            <View style={[styles.bookBadgePill, { backgroundColor: '#EDE9FE' }]}>
-              <GraduationCap size={16} color="#7C3AED" />
-              <Text style={[styles.bookBadgeText, { color: '#7C3AED' }]}>
-                🇫🇷 GRAMMAIRE FRANÇAISE COMPLÈTE
+            <View style={[styles.bookBadgePill, { backgroundColor: grammarBadgeBg }]}>
+              <GraduationCap size={16} color={grammarAccent} />
+              <Text style={[styles.bookBadgeText, { color: grammarAccent }]}>
+                {isEn ? '🇬🇧 COMPLETE ENGLISH GRAMMAR' : '🇫🇷 GRAMMAIRE FRANÇAISE COMPLÈTE'}
               </Text>
             </View>
             <View style={[styles.streakTag, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Sparkles size={13} color="#D97706" />
               <Text style={[styles.streakTagText, { color: themeColors.textSecondary }]}>
-                2 Livres Combinés • Trilingue
+                {isEn ? 'Murphy & Azar • EN + دری' : '2 Livres • FR + دری'}
               </Text>
             </View>
           </View>
 
           <Text style={[styles.bookHeroTitle, { color: themeColors.textPrimary }]}>
-            Complete French All-in-One & Complete French Grammar
+            {isEn
+              ? 'English Grammar in Use & Understanding English Grammar'
+              : 'Complete French All-in-One & Complete French Grammar'}
           </Text>
           <Text style={[styles.bookHeroDesc, { color: themeColors.textSecondary }]}>
-            {FRENCH_GRAMMAR_MODULES.length} modules, {FRENCH_GRAMMAR_LESSONS.length} unités interactives (A1–B2), conjugueur 19 verbes sur 7 temps/modes, prononciation audio française et exercices corrigés.
+            {isEn
+              ? `${activeGrammarModules.length} modules, ${activeGrammarLessons.length} interactive units (A1–B2), visual timelines, native English audio, Dari explanations & practice drills.`
+              : `${activeGrammarModules.length} modules, ${activeGrammarLessons.length} unités interactives (A1–B2), conjugueur 19 verbes sur 7 temps/modes, prononciation audio française et exercices corrigés.`}
           </Text>
 
           <View style={styles.bookHeroBottomRow}>
-            <View style={[styles.bookActionPill, { backgroundColor: '#7C3AED' }]}>
-              <Text style={styles.bookActionText}>Ouvrir la grammaire</Text>
+            <View style={[styles.bookActionPill, { backgroundColor: grammarAccent }]}>
+              <Text style={styles.bookActionText}>
+                {isEn ? 'Open grammar' : 'Ouvrir la grammaire'}
+              </Text>
               <ArrowRight size={16} color="#FFFFFF" />
             </View>
             <Text style={[styles.bookCountNote, { color: themeColors.textMuted }]}>
-              {grammarProgress.completedLessonIds.length} / {FRENCH_GRAMMAR_LESSONS.length + ALL_GRAMMAR_LESSONS.length} unités maîtrisées
+              {isEn
+                ? `${completedGrammarCount} / ${activeGrammarLessons.length} units mastered`
+                : `${completedGrammarCount} / ${activeGrammarLessons.length} unités maîtrisées`}
             </Text>
           </View>
         </TouchableOpacity>
 
-        {/* HERO VOCABULARY & PHRASAL VERBS CARD (MURPHY & AZAR) */}
+        {/* HERO VOCABULARY CARD (FOCUSED ON TARGET LANGUAGE) */}
         <TouchableOpacity
           activeOpacity={0.88}
           onPress={() =>
             router.push({
               pathname: '/phrases',
-              params: { mode: 'explorer', source: 'vocab-fr' },
+              params: { mode: 'explorer', source: vocabSource },
             })
           }
           style={[
@@ -199,31 +246,41 @@ export default function HomeScreen() {
             <View style={[styles.bookBadgePill, { backgroundColor: '#DCFCE7' }]}>
               <Sparkles size={16} color="#059669" />
               <Text style={[styles.bookBadgeText, { color: '#059669' }]}>
-                🇫🇷 STUDIO VOCABULAIRE & FAUX AMIS 🇬🇧
+                {isEn ? '🇬🇧 ENGLISH VOCABULARY STUDIO' : '🇫🇷 STUDIO VOCABULAIRE FRANÇAIS'}
               </Text>
             </View>
             <View style={[styles.streakTag, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Layers size={13} color="#059669" />
               <Text style={[styles.streakTagText, { color: themeColors.textSecondary }]}>
-                {FRENCH_VOCABULARY_DECKS.length + VOCABULARY_DECKS.length} Decks • Heminway, Murphy & Azar
+                {isEn
+                  ? `${activeVocabDecks.length} Decks • Murphy & Azar`
+                  : `${activeVocabDecks.length} Decks • Heminway`}
               </Text>
             </View>
           </View>
 
           <Text style={[styles.bookHeroTitle, { color: themeColors.textPrimary }]}>
-            Vocabulaire Thématique, Faux Amis & Phrasal Verbs
+            {isEn
+              ? 'Thematic Vocabulary, Phrasal Verbs & Idioms'
+              : 'Vocabulaire Thématique, Prépositions & Expressions'}
           </Text>
           <Text style={[styles.bookHeroDesc, { color: themeColors.textSecondary }]}>
-            {ALL_FRENCH_VOCABULARY_ITEMS.length + ALL_VOCABULARY_ITEMS.length} fiches lexicales trilingues (Français • English • دری) : transitions, prépositions verbales (à/de), faux amis, expressions idiomatiques, Flashcards 3D et Quiz.
+            {isEn
+              ? `${activeVocabItems.length} bilingual lexical cards (English • دری): phrasal verbs, irregular verbs, collocations, 3D Flashcards & Quizzes.`
+              : `${activeVocabItems.length} fiches lexicales bilingues (Français • دری) : transitions, prépositions verbales (à/de), expressions idiomatiques, Flashcards 3D et Quiz.`}
           </Text>
 
           <View style={styles.bookHeroBottomRow}>
             <View style={[styles.bookActionPill, { backgroundColor: '#059669' }]}>
-              <Text style={styles.bookActionText}>Explorer le vocabulaire</Text>
+              <Text style={styles.bookActionText}>
+                {isEn ? 'Explore vocabulary' : 'Explorer le vocabulaire'}
+              </Text>
               <ArrowRight size={16} color="#FFFFFF" />
             </View>
             <Text style={[styles.bookCountNote, { color: themeColors.textMuted }]}>
-              {vocabularyProgress.masteredWordIds.length} mots maîtrisés
+              {isEn
+                ? `${masteredVocabCount} words mastered`
+                : `${masteredVocabCount} mots maîtrisés`}
             </Text>
           </View>
         </TouchableOpacity>
@@ -244,42 +301,48 @@ export default function HomeScreen() {
             <View style={[styles.bookBadgePill, { backgroundColor: themeColors.primaryLight }]}>
               <BookOpen size={16} color={themeColors.primary} />
               <Text style={[styles.bookBadgeText, { color: themeColors.primary }]}>
-                MODE LECTURE LIVRE
+                {isEn ? 'BOOK READER MODE' : 'MODE LECTURE LIVRE'}
               </Text>
             </View>
             <View style={[styles.streakTag, { backgroundColor: themeColors.surfaceSubtle }]}>
               <Sparkles size={13} color={themeColors.secondary} />
               <Text style={[styles.streakTagText, { color: themeColors.textSecondary }]}>
-                Confort & Immersion
+                {isEn ? 'Comfort & Immersion' : 'Confort & Immersion'}
               </Text>
             </View>
           </View>
 
           <Text style={[styles.bookHeroTitle, { color: themeColors.textPrimary }]}>
-            Lire les phrases comme dans un vrai livre
+            {isEn
+              ? 'Read phrases page by page like a real book'
+              : 'Lire les phrases comme dans un vrai livre'}
           </Text>
           <Text style={[styles.bookHeroDesc, { color: themeColors.textSecondary }]}>
-            Tournez les pages une à une sur papier doux ou sépia, écoutez la prononciation audio et retenez le vocabulaire à votre rythme.
+            {isEn
+              ? 'Turn pages one by one on warm sepia paper, listen to native English & Dari pronunciation, and master expressions at your own pace.'
+              : 'Tournez les pages une à une sur papier doux ou sépia, écoutez la prononciation audio et retenez le vocabulaire à votre rythme.'}
           </Text>
 
           <View style={styles.bookHeroBottomRow}>
             <View style={[styles.bookActionPill, { backgroundColor: themeColors.primary }]}>
-              <Text style={styles.bookActionText}>Ouvrir le livre</Text>
+              <Text style={styles.bookActionText}>
+                {isEn ? 'Open book' : 'Ouvrir le livre'}
+              </Text>
               <ArrowRight size={16} color="#FFFFFF" />
             </View>
             <Text style={[styles.bookCountNote, { color: themeColors.textMuted }]}>
-              {PHRASES.length} phrases disponibles
+              {isEn ? `${PHRASES.length} phrases available` : `${PHRASES.length} phrases disponibles`}
             </Text>
           </View>
         </TouchableOpacity>
 
         {/* QUICK NAVIGATION TILES */}
         <Text style={[styles.sectionTitle, { color: themeColors.textPrimary }]}>
-          {"Activités d'apprentissage"}
+          {isEn ? 'Learning Activities' : "Activités d'apprentissage"}
         </Text>
 
         <View style={[styles.grid, isTablet && styles.gridTablet]}>
-          {/* Grammaire */}
+          {/* Grammar */}
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() => router.push('/grammar')}
@@ -291,19 +354,23 @@ export default function HomeScreen() {
             <View style={[styles.tileIconCircle, { backgroundColor: '#EDE9FE' }]}>
               <GraduationCap size={24} color="#7C3AED" />
             </View>
-            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>Grammaire FR & EN</Text>
+            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>
+              {isEn ? 'English Grammar' : 'Grammaire Française'}
+            </Text>
             <Text style={[styles.tileDesc, { color: themeColors.textSecondary }]}>
-              {FRENCH_GRAMMAR_LESSONS.length} unités FR Heminway + {ALL_GRAMMAR_LESSONS.length} unités EN Murphy & Azar
+              {isEn
+                ? `${ALL_GRAMMAR_LESSONS.length} interactive units • Murphy & Azar`
+                : `${FRENCH_GRAMMAR_LESSONS.length} unités interactives • Heminway`}
             </Text>
           </TouchableOpacity>
 
-          {/* Studio Vocabulaire */}
+          {/* Vocabulary Studio */}
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() =>
               router.push({
                 pathname: '/phrases',
-                params: { mode: 'explorer', source: 'vocab-fr' },
+                params: { mode: 'explorer', source: vocabSource },
               })
             }
             style={[
@@ -314,9 +381,13 @@ export default function HomeScreen() {
             <View style={[styles.tileIconCircle, { backgroundColor: '#DCFCE7' }]}>
               <Sparkles size={24} color="#059669" />
             </View>
-            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>Studio Vocabulaire</Text>
+            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>
+              {isEn ? 'Vocabulary Studio' : 'Studio Vocabulaire'}
+            </Text>
             <Text style={[styles.tileDesc, { color: themeColors.textSecondary }]}>
-              🇫🇷 Heminway & 🇬🇧 Murphy ({ALL_FRENCH_VOCABULARY_ITEMS.length + ALL_VOCABULARY_ITEMS.length} mots, 3D cards, Quiz)
+              {isEn
+                ? `🇬🇧 Murphy & Azar (${ALL_VOCABULARY_ITEMS.length} words, 3D cards & Quiz)`
+                : `🇫🇷 Heminway (${ALL_FRENCH_VOCABULARY_ITEMS.length} mots, 3D cards & Quiz)`}
             </Text>
           </TouchableOpacity>
 
@@ -337,9 +408,11 @@ export default function HomeScreen() {
             <View style={[styles.tileIconCircle, { backgroundColor: themeColors.primaryLight }]}>
               <Layers size={24} color={themeColors.primary} />
             </View>
-            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>Flashcards 3D</Text>
+            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>
+              {isEn ? '3D Flashcards' : 'Flashcards 3D'}
+            </Text>
             <Text style={[styles.tileDesc, { color: themeColors.textSecondary }]}>
-              Répétition espacée & cartes interactives
+              {isEn ? 'Spaced repetition & flip cards' : 'Répétition espacée & cartes interactives'}
             </Text>
           </TouchableOpacity>
 
@@ -360,9 +433,11 @@ export default function HomeScreen() {
             <View style={[styles.tileIconCircle, { backgroundColor: '#DCFCE7' }]}>
               <Award size={24} color="#16A34A" />
             </View>
-            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>Quiz & Entraînement</Text>
+            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>
+              {isEn ? 'Quiz & Practice' : 'Quiz & Entraînement'}
+            </Text>
             <Text style={[styles.tileDesc, { color: themeColors.textSecondary }]}>
-              QCM trilingues A1, A2 et B1
+              {isEn ? 'Bilingual quizzes A1–B2 (EN • دری)' : 'QCM bilingues A1–B2 (FR • دری)'}
             </Text>
           </TouchableOpacity>
 
@@ -383,13 +458,15 @@ export default function HomeScreen() {
             <View style={[styles.tileIconCircle, { backgroundColor: '#E0F2FE' }]}>
               <BookOpen size={24} color="#0284C7" />
             </View>
-            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>Guide des Phrases</Text>
+            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>
+              {isEn ? 'Phrase Guide' : 'Guide des Phrases'}
+            </Text>
             <Text style={[styles.tileDesc, { color: themeColors.textSecondary }]}>
-              9 thèmes pratiques & audio natif
+              {isEn ? '9 everyday topics & native audio' : '9 thèmes pratiques & audio natif'}
             </Text>
           </TouchableOpacity>
 
-          {/* Favoris */}
+          {/* Favorites */}
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() => router.push('/favorites')}
@@ -401,18 +478,22 @@ export default function HomeScreen() {
             <View style={[styles.tileIconCircle, { backgroundColor: '#FEE2E2' }]}>
               <Bookmark size={24} color="#E11D48" />
             </View>
-            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>Mes Favoris</Text>
+            <Text style={[styles.tileTitle, { color: themeColors.textPrimary }]}>
+              {isEn ? 'My Favorites' : 'Mes Favoris'}
+            </Text>
             <Text style={[styles.tileDesc, { color: themeColors.textSecondary }]}>
-              {favorites.length} phrases enregistrées
+              {isEn
+                ? `${favorites.length} saved phrases`
+                : `${favorites.length} phrases enregistrées`}
             </Text>
           </TouchableOpacity>
         </View>
 
-        {/* PHRASE DU JOUR */}
+        {/* PHRASE OF THE DAY */}
         <View style={styles.podHeader}>
           <Sparkles size={18} color="#D97706" />
           <Text style={[styles.sectionTitle, { color: themeColors.textPrimary, marginBottom: 0 }]}>
-            Phrase du Jour (A1-B1)
+            {isEn ? 'Phrase of the Day (A1–B2)' : 'Phrase du Jour (A1–B2)'}
           </Text>
         </View>
 

@@ -223,13 +223,10 @@ export const FrenchVocabularyPracticeEngine: React.FC<
         </View>
       </View>
 
-      {/* Prompts: FR, EN, DARI */}
+      {/* Prompts: FR, DARI */}
       <View style={styles.promptArea}>
         <Text style={[styles.promptFr, { color: themeColors.textPrimary }]}>
           {currentExercise.promptFr}
-        </Text>
-        <Text style={[styles.promptEn, { color: themeColors.textSecondary }]}>
-          🇬🇧 {currentExercise.promptEn}
         </Text>
         <Text style={[styles.promptDari, { color: themeColors.textMuted }]}>
           {currentExercise.promptDari}
@@ -342,9 +339,6 @@ export const FrenchVocabularyPracticeEngine: React.FC<
           </View>
 
           <Text style={styles.feedbackExplanation}>{currentExercise.explanationFr}</Text>
-          <Text style={[styles.feedbackExplanation, { marginTop: 4, color: '#475569' }]}>
-            🇬🇧 {currentExercise.explanationEn}
-          </Text>
           <Text style={styles.feedbackExplanationDari}>{currentExercise.explanationDari}</Text>
         </View>
       )}

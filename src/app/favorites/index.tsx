@@ -14,7 +14,7 @@ import { SearchBar } from '../../components/common/SearchBar';
 import { PhraseCard } from '../../components/phrases/PhraseCard';
 
 export default function FavoritesScreen() {
-  const { themeColors, favorites } = useApp();
+  const { themeColors, favorites, isEn } = useApp();
   const { contentMaxWidth } = useResponsive();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -22,14 +22,16 @@ export default function FavoritesScreen() {
     return PHRASES.filter((p) => favorites.includes(p.id)).filter((item) => {
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase().trim();
+      const matchPrimary = isEn
+        ? item.en.toLowerCase().includes(q)
+        : item.fr.toLowerCase().includes(q);
       return (
-        item.fr.toLowerCase().includes(q) ||
-        item.en.toLowerCase().includes(q) ||
+        matchPrimary ||
         item.dari.toLowerCase().includes(q) ||
         item.dariPhonetic.toLowerCase().includes(q)
       );
     });
-  }, [favorites, searchQuery]);
+  }, [favorites, searchQuery, isEn]);
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
@@ -37,10 +39,12 @@ export default function FavoritesScreen() {
         {/* HEADER */}
         <View style={styles.header}>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>
-            Phrases Favorites
+            {isEn ? 'Favorite Phrases' : 'Phrases Favorites'}
           </Text>
           <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
-            {favorites.length} phrase(s) enregistrée(s) pour révision prioritaire
+            {isEn
+              ? `${favorites.length} saved phrase(s) for priority review`
+              : `${favorites.length} phrase(s) enregistrée(s) pour révision prioritaire`}
           </Text>
         </View>
 
@@ -48,7 +52,7 @@ export default function FavoritesScreen() {
           <SearchBar
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="Filtrer vos favoris..."
+            placeholder={isEn ? 'Filter your favorites...' : 'Filtrer vos favoris...'}
           />
         )}
 
@@ -62,10 +66,12 @@ export default function FavoritesScreen() {
             <View style={styles.emptyBox}>
               <Bookmark size={48} color={themeColors.textMuted} />
               <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>
-                Aucun favori pour le moment
+                {isEn ? 'No favorites yet' : 'Aucun favori pour le moment'}
               </Text>
               <Text style={[styles.emptyText, { color: themeColors.textSecondary }]}>
-                {"Touchez l'icône marque-page sur n'importe quelle phrase pour la retrouver ici et la réviser."}
+                {isEn
+                  ? 'Tap the bookmark icon on any phrase to save it here for review.'
+                  : "Touchez l'icône marque-page sur n'importe quelle phrase pour la retrouver ici et la réviser."}
               </Text>
             </View>
           }

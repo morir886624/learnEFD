@@ -62,10 +62,10 @@ export const filterFrenchVocabularyItems = (
     if (searchTerm.trim().length > 0) {
       const q = searchTerm.toLowerCase().trim();
       const matchFr = item.wordFr.toLowerCase().includes(q);
-      const matchEn = item.meaningEn.toLowerCase().includes(q);
       const matchDari = item.meaningDari.includes(q);
+      const matchPhonetic = item.dariPhonetic?.toLowerCase().includes(q) ?? false;
       const matchEx = item.exampleFr.toLowerCase().includes(q);
-      return matchFr || matchEn || matchDari || matchEx;
+      return matchFr || matchDari || matchPhonetic || matchEx;
     }
     return true;
   });

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { AppSettings, StorageService } from '../services/storage';
+import { AppSettings, StorageService, TargetLanguage } from '../services/storage';
 import { SpeechService } from '../services/speech';
 import { UserStats } from '../types/phrase';
 import { GrammarUserProgress } from '../types/grammar';
@@ -8,6 +8,8 @@ import { colors, ThemeColors, ThemeMode } from '../theme/colors';
 
 interface AppContextValue {
   settings: AppSettings;
+  targetLanguage: TargetLanguage;
+  isEn: boolean;
   stats: UserStats;
   favorites: string[];
   grammarProgress: GrammarUserProgress;
@@ -25,6 +27,7 @@ interface AppContextValue {
   markVocabularyWord: (wordId: string, mastered: boolean) => Promise<void>;
   recordVocabularyDeckScore: (deckId: string, score: number, total: number) => Promise<void>;
   updateSettings: (partial: Partial<AppSettings>) => Promise<void>;
+  setTargetLanguage: (lang: TargetLanguage) => Promise<void>;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setFontSizeDelta: (delta: number) => Promise<void>;
 }
@@ -33,6 +36,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<AppSettings>({
+    targetLanguage: 'fr',
     showPhonetics: true,
     speechRate: 0.9,
     darkMode: false,
@@ -128,6 +132,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSettings(updated);
   };
 
+  const setTargetLanguage = async (lang: TargetLanguage) => {
+    await updateSettings({ targetLanguage: lang });
+  };
+
   const setThemeMode = async (mode: ThemeMode) => {
     await updateSettings({ themeMode: mode, darkMode: mode === 'dark' });
   };
@@ -136,6 +144,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await updateSettings({ fontSizeDelta: delta });
   };
 
+  const targetLanguage: TargetLanguage = settings.targetLanguage === 'en' ? 'en' : 'fr';
+  const isEn = targetLanguage === 'en';
   const themeMode: ThemeMode = settings.themeMode || (settings.darkMode ? 'dark' : 'book');
   const themeColors: ThemeColors = colors[themeMode] || colors.book;
   const isDark = themeMode === 'dark';
@@ -145,6 +155,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     <AppContext.Provider
       value={{
         settings,
+        targetLanguage,
+        isEn,
         stats,
         favorites,
         themeColors,
@@ -162,6 +174,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         markVocabularyWord,
         recordVocabularyDeckScore,
         updateSettings,
+        setTargetLanguage,
         setThemeMode,
         setFontSizeDelta,
       }}

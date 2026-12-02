@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { GraduationCap, SearchX } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../../context/AppContext';
@@ -20,28 +20,16 @@ import {
 import { FrenchVerbConjugator } from '../../components/grammar/FrenchVerbConjugator';
 import { GrammarCard } from '../../components/grammar/GrammarCard';
 import { GrammarLevel } from '../../types/grammar';
-import { GrammarLanguage, FrenchSubTab } from '../../components/grammar/hub/types';
-import { GrammarLanguageSwitcher } from '../../components/grammar/hub/GrammarLanguageSwitcher';
+import { FrenchSubTab } from '../../components/grammar/hub/types';
 import { GrammarCourseOverview } from '../../components/grammar/hub/GrammarCourseOverview';
 import { GrammarFilterToolbar } from '../../components/grammar/hub/GrammarFilterToolbar';
 import { GrammarModuleAccordion } from '../../components/grammar/hub/GrammarModuleAccordion';
 
 export default function GrammarIndexScreen() {
-  const { lang: initialLang } = useLocalSearchParams<{ lang?: string }>();
-  const { themeColors, grammarProgress } = useApp();
+  const { themeColors, grammarProgress, targetLanguage, isEn } = useApp();
   const { contentMaxWidth } = useResponsive();
 
-  // Primary active language: French or English
-  const [activeLanguage, setActiveLanguage] = useState<GrammarLanguage>(
-    initialLang === 'en' ? 'en' : 'fr'
-  );
-  const [prevLangParam, setPrevLangParam] = useState(initialLang);
-  if (initialLang !== prevLangParam) {
-    setPrevLangParam(initialLang);
-    if (initialLang === 'fr' || initialLang === 'en') {
-      setActiveLanguage(initialLang);
-    }
-  }
+  const activeLanguage = targetLanguage;
 
   // French sub-tab: Lessons curriculum or Verb conjugator studio
   const [frenchSubTab, setFrenchSubTab] = useState<FrenchSubTab>('lessons');
@@ -50,17 +38,18 @@ export default function GrammarIndexScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLevel, setSelectedLevel] = useState<GrammarLevel | 'ALL'>('ALL');
 
+  // Reset search/filter when targetLanguage switches in Settings
+  const [prevLang, setPrevLang] = useState(activeLanguage);
+  if (activeLanguage !== prevLang) {
+    setPrevLang(activeLanguage);
+    setSearchQuery('');
+    setSelectedLevel('ALL');
+  }
+
   // Expanded modules state: Set of module IDs
   const [expandedModuleIds, setExpandedModuleIds] = useState<Set<string>>(
     () => new Set(['fr-mod-nouns-articles', 'mod-tenses-present-past'])
   );
-
-  // Switch language handler
-  const handleSelectLanguage = (lang: GrammarLanguage) => {
-    setActiveLanguage(lang);
-    setSearchQuery('');
-    setSelectedLevel('ALL');
-  };
 
   // Next uncompleted lessons for quick resume
   const nextFrenchLesson = useMemo(() => {
@@ -124,12 +113,9 @@ export default function GrammarIndexScreen() {
       if (searchQuery.trim().length > 0) {
         const q = searchQuery.toLowerCase().trim();
         const inFr = lesson.titleFr.toLowerCase().includes(q);
-        const inEn = lesson.titleEn.toLowerCase().includes(q);
         const inDari = lesson.titleDari?.includes(q) ?? false;
-        const inSummary =
-          lesson.summaryFr.toLowerCase().includes(q) ||
-          lesson.summaryEn?.toLowerCase().includes(q);
-        return inFr || inEn || inDari || inSummary;
+        const inSummary = lesson.summaryFr.toLowerCase().includes(q);
+        return inFr || inDari || inSummary;
       }
       return true;
     });
@@ -144,17 +130,12 @@ export default function GrammarIndexScreen() {
       if (searchQuery.trim().length > 0) {
         const q = searchQuery.toLowerCase().trim();
         const inEn = lesson.titleEn.toLowerCase().includes(q);
-        const inFr = lesson.titleFr.toLowerCase().includes(q);
         const inDari = lesson.titleDari?.includes(q) ?? false;
-        const inSummary =
-          lesson.summaryEn.toLowerCase().includes(q) ||
-          lesson.summaryFr.toLowerCase().includes(q);
-        const inRules = lesson.rules?.some(
-          (r) =>
-            r.ruleEn.toLowerCase().includes(q) ||
-            r.ruleFr.toLowerCase().includes(q)
+        const inSummary = lesson.summaryEn.toLowerCase().includes(q);
+        const inRules = lesson.rules?.some((r) =>
+          r.ruleEn.toLowerCase().includes(q)
         );
-        return inEn || inFr || inDari || inSummary || inRules;
+        return inEn || inDari || inSummary || inRules;
       }
       return true;
     });
@@ -242,25 +223,17 @@ export default function GrammarIndexScreen() {
               <Text
                 style={[styles.screenTitle, { color: themeColors.textPrimary }]}
               >
-                Espace Grammaire
+                {isEn ? 'English Grammar Hub' : 'Espace Grammaire Française'}
               </Text>
               <Text
                 style={[styles.subtitle, { color: themeColors.textSecondary }]}
               >
-                Cursus bilingue complet • Français (Heminway) & Anglais (Murphy & Azar)
+                {isEn
+                  ? 'Complete course • English (Murphy & Azar) + دری (Dari)'
+                  : 'Cursus complet • Français (Heminway) + دری (Dari)'}
               </Text>
             </View>
           </View>
-
-          {/* TWO-WAY LANGUAGE SWITCHER (FRANÇAIS VS ENGLISH) */}
-          <GrammarLanguageSwitcher
-            activeLanguage={activeLanguage}
-            onSelectLanguage={handleSelectLanguage}
-            frenchCount={frenchCompleted}
-            frenchTotal={frenchTotal}
-            englishCount={englishCompleted}
-            englishTotal={englishTotal}
-          />
 
           {/* COURSE OVERVIEW & PROGRESS CARD */}
           <GrammarCourseOverview
@@ -293,7 +266,7 @@ export default function GrammarIndexScreen() {
               placeholder={
                 activeLanguage === 'fr'
                   ? 'Rechercher : subjonctif, passé composé, pronoms…'
-                  : 'Search : present perfect, modals, conditionals, if…'
+                  : 'Search: present perfect, modals, conditionals, if…'
               }
               selectedLevel={selectedLevel}
               onSelectLevel={setSelectedLevel}
@@ -325,7 +298,9 @@ export default function GrammarIndexScreen() {
                         { color: themeColors.textPrimary },
                       ]}
                     >
-                      Aucune unité ne correspond à vos critères
+                      {isEn
+                        ? 'No unit matches your criteria'
+                        : 'Aucune unité ne correspond à vos critères'}
                     </Text>
                     <Text
                       style={[
@@ -333,7 +308,9 @@ export default function GrammarIndexScreen() {
                         { color: themeColors.textMuted },
                       ]}
                     >
-                      Essayez avec un autre mot-clé ou réinitialisez le filtre de niveau.
+                      {isEn
+                        ? 'Try another keyword or reset the level filter.'
+                        : 'Essayez avec un autre mot-clé ou réinitialisez le filtre de niveau.'}
                     </Text>
                     <TouchableOpacity
                       onPress={handleResetFilters}
@@ -343,7 +320,7 @@ export default function GrammarIndexScreen() {
                       ]}
                     >
                       <Text style={styles.resetBtnText}>
-                        Réinitialiser les filtres
+                        {isEn ? 'Reset filters' : 'Réinitialiser les filtres'}
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -378,7 +355,7 @@ export default function GrammarIndexScreen() {
                   >
                     {activeLanguage === 'fr'
                       ? 'Les 11 Modules de Grammaire Française'
-                      : 'Les 12 Modules de Grammaire Anglaise'}
+                      : 'The 12 English Grammar Modules'}
                   </Text>
                   <Text
                     style={[
@@ -386,7 +363,9 @@ export default function GrammarIndexScreen() {
                       { color: themeColors.textMuted },
                     ]}
                   >
-                    {currentModules.length} modules • {activeLanguage === 'fr' ? frenchTotal : englishTotal} unités
+                    {isEn
+                      ? `${currentModules.length} modules • ${englishTotal} units`
+                      : `${currentModules.length} modules • ${frenchTotal} unités`}
                   </Text>
                 </View>
 

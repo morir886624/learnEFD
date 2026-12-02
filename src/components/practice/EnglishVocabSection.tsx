@@ -112,7 +112,7 @@ export const EnglishVocabSection: React.FC<EnglishVocabSectionProps> = ({ mode }
                     { color: isSelected ? '#FFFFFF' : themeColors.textPrimary },
                   ]}
                 >
-                  {deck.titleFr}
+                  {deck.titleEn}
                 </Text>
               </TouchableOpacity>
             );
@@ -129,7 +129,7 @@ export const EnglishVocabSection: React.FC<EnglishVocabSectionProps> = ({ mode }
               setSearchQuery(txt);
               setVisibleCount(PAGE_SIZE);
             }}
-            placeholder="Search English word, phrasal verb, French or دری..."
+            placeholder="Search English word, phrasal verb, or دری..."
           />
 
           <View style={styles.levelRow}>
@@ -157,7 +157,7 @@ export const EnglishVocabSection: React.FC<EnglishVocabSectionProps> = ({ mode }
                       { color: isSelected ? '#FFFFFF' : themeColors.textSecondary, fontWeight: isSelected ? '800' : '600' },
                     ]}
                   >
-                    {lvl === 'ALL' ? `Tous (${levelCounts.ALL})` : `${lvl} (${levelCounts[lvl] || 0})`}
+                    {lvl === 'ALL' ? `All (${levelCounts.ALL})` : `${lvl} (${levelCounts[lvl] || 0})`}
                   </Text>
                 </TouchableOpacity>
               );
@@ -188,7 +188,7 @@ export const EnglishVocabSection: React.FC<EnglishVocabSectionProps> = ({ mode }
               ]}
             >
               <Text style={[styles.loadMoreText, { color: themeColors.enAccent }]}>
-                Afficher plus ({Math.min(PAGE_SIZE, filteredItems.length - visibleCount)} suivants sur {filteredItems.length - visibleCount} restants)
+                Show more ({Math.min(PAGE_SIZE, filteredItems.length - visibleCount)} next of {filteredItems.length - visibleCount} remaining)
               </Text>
             </TouchableOpacity>
           )}
@@ -205,7 +205,7 @@ export const EnglishVocabSection: React.FC<EnglishVocabSectionProps> = ({ mode }
       {mode === 'quiz' && (
         <VocabularyPracticeEngine
           deckId={selectedCategory === 'ALL' ? 'phrasal-verbs' : selectedCategory}
-          deckTitle={activeDeck?.titleFr || 'English Vocabulary'}
+          deckTitle={activeDeck?.titleEn || 'English Vocabulary'}
           exercises={exercises}
           accentColor={activeDeck?.color || themeColors.enAccent}
         />

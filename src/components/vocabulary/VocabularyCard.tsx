@@ -191,7 +191,7 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
         </View>
       ) : null}
 
-      {/* Trilingual Meanings Block */}
+      {/* Bilingual Meanings Block (English + Dari) */}
       <View
         style={[
           styles.meaningBox,
@@ -199,19 +199,10 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
         ]}
       >
         <View style={styles.langRow}>
-          <Text style={[styles.langTag, { backgroundColor: '#DBEAFE', color: '#1D4ED8' }]}>
-            FR
-          </Text>
-          <Text style={[styles.meaningFr, { color: themeColors.textPrimary }]}>
-            {item.meaningFr}
-          </Text>
-        </View>
-
-        <View style={styles.langRow}>
           <Text style={[styles.langTag, { backgroundColor: '#E0E7FF', color: '#4338CA' }]}>
             EN
           </Text>
-          <Text style={[styles.meaningEn, { color: themeColors.textSecondary }]}>
+          <Text style={[styles.meaningEn, { color: themeColors.textPrimary }]}>
             {item.meaningEn}
           </Text>
         </View>
@@ -245,7 +236,7 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
       >
         <View style={styles.exampleHeader}>
           <Text style={[styles.exampleLabel, { color: accentColor }]}>
-            EXEMPLE EN CONTEXTE
+            CONTEXT EXAMPLE
           </Text>
           <TouchableOpacity
             onPress={() => speakEn(item.exampleEn)}
@@ -253,15 +244,12 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
           >
             <Volume2 size={14} color={accentColor} />
             <Text style={[styles.exampleAudioText, { color: accentColor }]}>
-              Écouter
+              Listen
             </Text>
           </TouchableOpacity>
         </View>
         <Text style={[styles.exampleEn, { color: themeColors.textPrimary }]}>
           {`"${item.exampleEn}"`}
-        </Text>
-        <Text style={[styles.exampleFr, { color: themeColors.textSecondary }]}>
-          → {item.exampleFr}
         </Text>
         <Text style={[styles.exampleDari, { color: themeColors.textMuted }]}>
           {item.exampleDari}
@@ -281,15 +269,15 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
         >
           <View style={styles.mistakeHeader}>
             <TriangleAlert size={13} color="#DC2626" />
-            <Text style={styles.mistakeTitle}>PIÈGE FRÉQUENT À ÉVITER</Text>
+            <Text style={styles.mistakeTitle}>COMMON MISTAKE TO AVOID</Text>
           </View>
           <Text style={styles.wrongText}>✗ {item.commonMistake.wrong}</Text>
           <Text style={styles.rightText}>✓ {item.commonMistake.right}</Text>
         </View>
       ) : null}
 
-      {/* Usage Tip Box */}
-      {item.usageTipFr ? (
+      {/* Usage Tip Box (Dari tip if available) */}
+      {item.usageTipDari ? (
         <View
           style={[
             styles.tipBox,
@@ -300,8 +288,8 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
           ]}
         >
           <Sparkles size={13} color="#D97706" />
-          <Text style={[styles.tipText, { color: isDark ? '#FDE68A' : '#92400E' }]}>
-            {item.usageTipFr}
+          <Text style={[styles.tipText, { color: isDark ? '#FDE68A' : '#92400E', textAlign: 'right' }]}>
+            {item.usageTipDari}
           </Text>
         </View>
       ) : null}
@@ -333,7 +321,7 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
               { color: isMastered ? '#15803D' : themeColors.textSecondary },
             ]}
           >
-            {isMastered ? 'Maîtrisé ✓' : 'Marquer maîtrisé'}
+            {isMastered ? 'Mastered ✓' : 'Mark mastered'}
           </Text>
         </TouchableOpacity>
 
@@ -362,7 +350,7 @@ export const VocabularyCard: React.FC<VocabularyCardProps> = ({
               { color: isReview ? '#A16207' : themeColors.textSecondary },
             ]}
           >
-            {isReview ? 'À réviser ★' : 'À réviser'}
+            {isReview ? 'To review ★' : 'To review'}
           </Text>
         </TouchableOpacity>
       </View>

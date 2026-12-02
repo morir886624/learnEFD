@@ -9,7 +9,7 @@ interface BadgeProps {
 }
 
 export const LevelBadge: React.FC<BadgeProps> = ({ level, size = 'sm' }) => {
-  const { isDark } = useApp();
+  const { isDark, isEn } = useApp();
 
   const getColors = () => {
     switch (level) {
@@ -18,21 +18,21 @@ export const LevelBadge: React.FC<BadgeProps> = ({ level, size = 'sm' }) => {
           bg: isDark ? '#064E3B' : '#DCFCE7',
           text: isDark ? '#34D399' : '#15803D',
           border: isDark ? '#059669' : '#86EFAC',
-          label: 'A1 Débutant',
+          label: isEn ? 'A1 Beginner' : 'A1 Débutant',
         };
       case 'A2':
         return {
           bg: isDark ? '#082F49' : '#E0F2FE',
           text: isDark ? '#38BDF8' : '#0369A1',
           border: isDark ? '#0284C7' : '#7DD3FC',
-          label: 'A2 Élémentaire',
+          label: isEn ? 'A2 Elementary' : 'A2 Élémentaire',
         };
       case 'B1':
         return {
           bg: isDark ? '#2E1065' : '#F3E8FF',
           text: isDark ? '#C084FC' : '#7E22CE',
           border: isDark ? '#7E22CE' : '#D8B4FE',
-          label: 'B1 Intermédiaire',
+          label: isEn ? 'B1 Intermediate' : 'B1 Intermédiaire',
         };
       case 'B2':
       default:
@@ -40,7 +40,7 @@ export const LevelBadge: React.FC<BadgeProps> = ({ level, size = 'sm' }) => {
           bg: isDark ? '#451A03' : '#FEF3C7',
           text: isDark ? '#FBBF24' : '#B45309',
           border: isDark ? '#D97706' : '#FCD34D',
-          label: 'B2 Avancé',
+          label: isEn ? 'B2 Advanced' : 'B2 Avancé',
         };
     }
   };

@@ -18,7 +18,7 @@ import { PhraseCard } from '../phrases/PhraseCard';
 const PAGE_SIZE = 25;
 
 export const PhrasesExplorerView: React.FC = () => {
-  const { themeColors } = useApp();
+  const { themeColors, isEn } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLevel, setSelectedLevel] = useState<Level | 'ALL'>('ALL');
@@ -35,16 +35,17 @@ export const PhrasesExplorerView: React.FC = () => {
       }
       if (searchQuery.trim().length > 0) {
         const q = searchQuery.toLowerCase().trim();
-        const matchFr = item.fr.toLowerCase().includes(q);
-        const matchEn = item.en.toLowerCase().includes(q);
+        const matchPrimary = isEn
+          ? item.en.toLowerCase().includes(q)
+          : item.fr.toLowerCase().includes(q);
         const matchDari = item.dari.toLowerCase().includes(q);
         const matchPhonetic = item.dariPhonetic.toLowerCase().includes(q);
-        const matchNote = item.literalOrNote?.toLowerCase().includes(q) || false;
-        return matchFr || matchEn || matchDari || matchPhonetic || matchNote;
+        const matchNote = !isEn && (item.literalOrNote?.toLowerCase().includes(q) || false);
+        return matchPrimary || matchDari || matchPhonetic || matchNote;
       }
       return true;
     });
-  }, [searchQuery, selectedLevel, selectedCategory]);
+  }, [searchQuery, selectedLevel, selectedCategory, isEn]);
 
   const levelCounts = useMemo(() => {
     const counts: Record<string, number> = { ALL: 0, A1: 0, A2: 0, B1: 0, B2: 0 };
@@ -52,19 +53,21 @@ export const PhrasesExplorerView: React.FC = () => {
     for (const item of PHRASES) {
       if (selectedCategory !== 'all' && item.category !== selectedCategory) continue;
       if (q.length > 0) {
+        const matchPrimary = isEn
+          ? item.en.toLowerCase().includes(q)
+          : item.fr.toLowerCase().includes(q);
         const match =
-          item.fr.toLowerCase().includes(q) ||
-          item.en.toLowerCase().includes(q) ||
+          matchPrimary ||
           item.dari.toLowerCase().includes(q) ||
           item.dariPhonetic.toLowerCase().includes(q) ||
-          (item.literalOrNote?.toLowerCase().includes(q) ?? false);
+          (!isEn && (item.literalOrNote?.toLowerCase().includes(q) ?? false));
         if (!match) continue;
       }
       counts.ALL++;
       counts[item.level] = (counts[item.level] || 0) + 1;
     }
     return counts;
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, isEn]);
 
   const visiblePhrases = useMemo(
     () => filteredPhrases.slice(0, visibleCount),
@@ -82,7 +85,11 @@ export const PhrasesExplorerView: React.FC = () => {
               setSearchQuery(txt);
               setVisibleCount(PAGE_SIZE);
             }}
-            placeholder="Chercher : métro, travail, سلام..."
+            placeholder={
+              isEn
+                ? 'Search: metro, work, سلام...'
+                : 'Chercher : métro, travail, سلام...'
+            }
           />
         </View>
         <TouchableOpacity
@@ -98,7 +105,7 @@ export const PhrasesExplorerView: React.FC = () => {
         >
           <BookOpen size={15} color={themeColors.primary} />
           <Text style={[styles.readerBtnText, { color: themeColors.primary }]}>
-            Livre
+            {isEn ? 'Book' : 'Livre'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -133,7 +140,11 @@ export const PhrasesExplorerView: React.FC = () => {
                     },
                   ]}
                 >
-                  {lvl === 'ALL' ? `Tous (${levelCounts.ALL})` : `${lvl} (${levelCounts[lvl] || 0})`}
+                  {lvl === 'ALL'
+                    ? isEn
+                      ? `All (${levelCounts.ALL})`
+                      : `Tous (${levelCounts.ALL})`
+                    : `${lvl} (${levelCounts[lvl] || 0})`}
                 </Text>
               </TouchableOpacity>
             );
@@ -167,7 +178,7 @@ export const PhrasesExplorerView: React.FC = () => {
                 },
               ]}
             >
-              Toutes Catégories
+              {isEn ? 'All Categories' : 'Toutes Catégories'}
             </Text>
           </TouchableOpacity>
           {CATEGORIES.map((cat) => {
@@ -197,7 +208,7 @@ export const PhrasesExplorerView: React.FC = () => {
                     },
                   ]}
                 >
-                  {cat.labelFr}
+                  {isEn ? cat.labelEn : cat.labelFr}
                 </Text>
               </TouchableOpacity>
             );
@@ -208,8 +219,9 @@ export const PhrasesExplorerView: React.FC = () => {
       {/* RESULTS COUNT */}
       <View style={styles.resultsInfoRow}>
         <Text style={[styles.resultsCount, { color: themeColors.textMuted }]}>
-          {filteredPhrases.length} {filteredPhrases.length === 1 ? 'phrase trouvée' : 'phrases trouvées'}
-          {filteredPhrases.length > visiblePhrases.length ? ` • Affichage de ${visiblePhrases.length}` : ''}
+          {isEn
+            ? `${filteredPhrases.length} ${filteredPhrases.length === 1 ? 'phrase found' : 'phrases found'}${filteredPhrases.length > visiblePhrases.length ? ` • Showing ${visiblePhrases.length}` : ''}`
+            : `${filteredPhrases.length} ${filteredPhrases.length === 1 ? 'phrase trouvée' : 'phrases trouvées'}${filteredPhrases.length > visiblePhrases.length ? ` • Affichage de ${visiblePhrases.length}` : ''}`}
         </Text>
       </View>
 
@@ -231,7 +243,9 @@ export const PhrasesExplorerView: React.FC = () => {
           ]}
         >
           <Text style={[styles.loadMoreText, { color: themeColors.primary }]}>
-            Afficher plus ({Math.min(PAGE_SIZE, filteredPhrases.length - visibleCount)} suivantes sur {filteredPhrases.length - visibleCount} restantes)
+            {isEn
+              ? `Show more (${Math.min(PAGE_SIZE, filteredPhrases.length - visibleCount)} next of ${filteredPhrases.length - visibleCount} remaining)`
+              : `Afficher plus (${Math.min(PAGE_SIZE, filteredPhrases.length - visibleCount)} suivantes sur ${filteredPhrases.length - visibleCount} restantes)`}
           </Text>
         </TouchableOpacity>
       )}

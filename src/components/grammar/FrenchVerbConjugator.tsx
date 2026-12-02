@@ -70,7 +70,6 @@ export const FrenchVerbConjugator: React.FC = () => {
         const q = searchQuery.toLowerCase().trim();
         return (
           v.infinitive.toLowerCase().includes(q) ||
-          v.meaningEn.toLowerCase().includes(q) ||
           v.meaningDari.includes(q) ||
           v.pastParticiple.toLowerCase().includes(q)
         );
@@ -224,7 +223,7 @@ export const FrenchVerbConjugator: React.FC = () => {
                   },
                 ]}
               >
-                {verb.meaningEn}
+                {verb.meaningDari}
               </Text>
             </TouchableOpacity>
           );
@@ -293,7 +292,7 @@ export const FrenchVerbConjugator: React.FC = () => {
               </View>
 
               <Text style={[styles.verbMeanings, { color: themeColors.textSecondary }]}>
-                🇬🇧 {activeVerb.meaningEn} • 🇦🇫 {activeVerb.meaningDari}
+                🇦🇫 {activeVerb.meaningDari}
               </Text>
             </View>
           </View>
@@ -346,18 +345,6 @@ export const FrenchVerbConjugator: React.FC = () => {
                     ]}
                   >
                     {tab.labelFr}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.tenseTabEn,
-                      {
-                        color: isSelected
-                          ? 'rgba(255,255,255,0.8)'
-                          : themeColors.textMuted,
-                      },
-                    ]}
-                  >
-                    {tab.labelEn}
                   </Text>
                 </TouchableOpacity>
               );

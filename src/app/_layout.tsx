@@ -7,7 +7,7 @@ import { AppProvider, useApp } from '../context/AppContext';
 import { CustomTabBar } from '../components/common/CustomTabBar';
 
 function TabLayout() {
-  const { themeColors, isDark } = useApp();
+  const { themeColors, isDark, isEn } = useApp();
 
   return (
     <>
@@ -24,35 +24,35 @@ function TabLayout() {
         <Tabs.Screen
           name="index"
           options={{
-            title: 'Accueil',
+            title: isEn ? 'Home' : 'Accueil',
             tabBarIcon: ({ color, size }) => <Home size={size || 22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="grammar/index"
           options={{
-            title: 'Grammaire',
+            title: isEn ? 'Grammar' : 'Grammaire',
             tabBarIcon: ({ color, size }) => <GraduationCap size={size || 22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="phrases/index"
           options={{
-            title: 'Pratique',
+            title: isEn ? 'Practice' : 'Pratique',
             tabBarIcon: ({ color, size }) => <BookOpen size={size || 22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="favorites/index"
           options={{
-            title: 'Favoris',
+            title: isEn ? 'Favorites' : 'Favoris',
             tabBarIcon: ({ color, size }) => <Bookmark size={size || 22} color={color} />,
           }}
         />
         <Tabs.Screen
           name="settings/index"
           options={{
-            title: 'Options',
+            title: isEn ? 'Settings' : 'Options',
             tabBarIcon: ({ color, size }) => <SettingsIcon size={size || 22} color={color} />,
           }}
         />

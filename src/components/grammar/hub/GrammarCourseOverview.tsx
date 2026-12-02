@@ -70,7 +70,7 @@ export const GrammarCourseOverview: React.FC<GrammarCourseOverviewProps> = ({
               ]}
             >
               <Text style={[styles.badgeText, { color: accentColor }]}>
-                {isFr ? '🇫🇷 GRAMMAIRE FRANÇAISE • A1–B2' : '🇬🇧 GRAMMAIRE ANGLAISE • A1–B2'}
+                {isFr ? '🇫🇷 GRAMMAIRE FRANÇAISE • A1–B2' : '🇬🇧 ENGLISH GRAMMAR • A1–B2'}
               </Text>
             </View>
             <Text style={[styles.courseTitle, { color: themeColors.textPrimary }]}>
@@ -80,8 +80,8 @@ export const GrammarCourseOverview: React.FC<GrammarCourseOverviewProps> = ({
             </Text>
             <Text style={[styles.courseSub, { color: themeColors.textMuted }]}>
               {isFr
-                ? `${totalCount} Unités pédagogiques • Français, Anglais & دری`
-                : `${totalCount} Unités essentielles • English, Français & دری`}
+                ? `${totalCount} Unités pédagogiques • Français & دری`
+                : `${totalCount} Essential Units • English & دری`}
             </Text>
           </View>
           <View style={styles.percentBlock}>
@@ -89,7 +89,7 @@ export const GrammarCourseOverview: React.FC<GrammarCourseOverviewProps> = ({
               {percent}%
             </Text>
             <Text style={[styles.percentLabel, { color: themeColors.textMuted }]}>
-              Maîtrisé
+              {isFr ? 'Maîtrisé' : 'Mastered'}
             </Text>
           </View>
         </View>
@@ -118,12 +118,16 @@ export const GrammarCourseOverview: React.FC<GrammarCourseOverviewProps> = ({
             <Text style={{ fontWeight: '800', color: themeColors.textPrimary }}>
               {completedCount}
             </Text>{' '}
-            sur {totalCount} unités complétées
+            {isFr
+              ? `sur ${totalCount} unités complétées`
+              : `of ${totalCount} units completed`}
           </Text>
 
           {isFinished && (
             <View style={[styles.doneBadge, { backgroundColor: '#DCFCE7' }]}>
-              <Text style={styles.doneBadgeText}>✓ Cours complet</Text>
+              <Text style={styles.doneBadgeText}>
+                {isFr ? '✓ Cours complet' : '✓ Course complete'}
+              </Text>
             </View>
           )}
         </View>
@@ -145,13 +149,19 @@ export const GrammarCourseOverview: React.FC<GrammarCourseOverviewProps> = ({
             <View style={{ flex: 1 }}>
               <Text style={styles.resumeLabel}>
                 {isFinished
-                  ? 'Réviser le cours'
+                  ? isFr
+                    ? 'Réviser le cours'
+                    : 'Review course'
                   : completedCount === 0
-                  ? 'Commencer le cours'
-                  : 'Reprendre la leçon en cours'}
+                    ? isFr
+                      ? 'Commencer le cours'
+                      : 'Start course'
+                    : isFr
+                      ? 'Reprendre la leçon en cours'
+                      : 'Continue current lesson'}
               </Text>
               <Text numberOfLines={1} style={styles.resumeLessonTitle}>
-                Unité {nextLesson.unitNumber} • {getLessonTitle(nextLesson)}
+                {isFr ? 'Unité' : 'Unit'} {nextLesson.unitNumber} • {getLessonTitle(nextLesson)}
               </Text>
             </View>
             <ChevronRight size={18} color="#FFFFFF" />
@@ -271,7 +281,7 @@ export const GrammarCourseOverview: React.FC<GrammarCourseOverviewProps> = ({
               <Text
                 style={[styles.companionTag, { color: themeColors.enAccent }]}
               >
-                COMPAGNON OFFICIEL • MURPHY & AZAR
+                OFFICIAL COMPANION • MURPHY & AZAR
               </Text>
             </View>
             <Text
@@ -280,12 +290,12 @@ export const GrammarCourseOverview: React.FC<GrammarCourseOverviewProps> = ({
                 { color: themeColors.textPrimary },
               ]}
             >
-              Lexique, Phrasal Verbs & Quiz
+              Vocabulary, Phrasal Verbs & Quiz
             </Text>
             <Text
               style={[styles.companionSub, { color: themeColors.textMuted }]}
             >
-              180+ mots trilingues, flashcards 3D & exercices associés →
+              500+ bilingual words, 3D flashcards & related drills →
             </Text>
           </View>
           <ChevronRight size={18} color={themeColors.enAccent} />

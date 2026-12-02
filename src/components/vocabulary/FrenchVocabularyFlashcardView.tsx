@@ -208,16 +208,13 @@ export const FrenchVocabularyFlashcardView: React.FC<FrenchVocabularyFlashcardVi
             </TouchableOpacity>
 
             <Text style={[styles.tapToRevealText, { color: themeColors.textMuted }]}>
-              Touchez la carte pour révéler le sens en anglais et en dari ↷
+              Touchez la carte pour révéler le sens en dari ↷
             </Text>
           </View>
         ) : (
-          /* Card Back: Meanings, Dari, Example, Tip */
+          /* Card Back: Dari Meaning, Example, Tip */
           <View style={styles.backContent}>
             <View style={styles.backMeanings}>
-              <Text style={[styles.backMeaningEn, { color: themeColors.textPrimary }]}>
-                🇬🇧 {currentItem.meaningEn}
-              </Text>
               <Text style={[styles.backMeaningDari, { color: themeColors.textPrimary }]}>
                 {currentItem.meaningDari}
               </Text>
@@ -260,8 +257,8 @@ export const FrenchVocabularyFlashcardView: React.FC<FrenchVocabularyFlashcardVi
               <Text style={[styles.backExampleFr, { color: themeColors.textPrimary }]}>
                 {`"${currentItem.exampleFr}"`}
               </Text>
-              <Text style={[styles.backExampleEn, { color: themeColors.textSecondary }]}>
-                🇬🇧 {currentItem.exampleEn}
+              <Text style={[styles.backMeaningDari, { color: themeColors.textMuted, fontSize: 15, marginTop: 4 }]}>
+                {currentItem.exampleDari}
               </Text>
             </View>
 
@@ -269,7 +266,7 @@ export const FrenchVocabularyFlashcardView: React.FC<FrenchVocabularyFlashcardVi
               <View style={styles.backFalseFriend}>
                 <TriangleAlert size={13} color="#DC2626" />
                 <Text style={styles.backFalseFriendText}>
-                  Faux ami : &quot;{currentItem.falseFriendWarning.englishLookalike}&quot; = {currentItem.falseFriendWarning.trueMeaningEn}
+                  Sens exact : {currentItem.falseFriendWarning.trueMeaningFr}
                 </Text>
               </View>
             )}

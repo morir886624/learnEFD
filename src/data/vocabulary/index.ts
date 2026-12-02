@@ -63,9 +63,9 @@ export const filterVocabularyItems = (
     if (!q) return true;
     return (
       item.wordEn.toLowerCase().includes(q) ||
-      item.meaningFr.toLowerCase().includes(q) ||
       item.meaningEn.toLowerCase().includes(q) ||
       item.meaningDari.includes(q) ||
+      (item.dariPhonetic?.toLowerCase().includes(q) ?? false) ||
       item.exampleEn.toLowerCase().includes(q) ||
       item.sourceRef.toLowerCase().includes(q)
     );

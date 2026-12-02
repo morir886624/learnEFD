@@ -42,6 +42,7 @@ export default function BookReaderScreen() {
     stats,
     markPhrase,
     settings,
+    isEn,
   } = useApp();
 
   const { contentMaxWidth } = useResponsive();
@@ -129,13 +130,17 @@ export default function BookReaderScreen() {
       <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
         <View style={styles.emptyContainer}>
           <Text style={[styles.emptyText, { color: themeColors.textPrimary }]}>
-            Aucune phrase disponible dans cette catégorie.
+            {isEn
+              ? 'No phrases available in this category.'
+              : 'Aucune phrase disponible dans cette catégorie.'}
           </Text>
           <TouchableOpacity
             onPress={() => setSelectedCategory('all')}
             style={[styles.resetBtn, { backgroundColor: themeColors.primary }]}
           >
-            <Text style={{ color: '#FFF', fontWeight: '700' }}>Toutes les catégories</Text>
+            <Text style={{ color: '#FFF', fontWeight: '700' }}>
+              {isEn ? 'All categories' : 'Toutes les catégories'}
+            </Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -159,7 +164,7 @@ export default function BookReaderScreen() {
         <TouchableOpacity
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           style={styles.iconBtn}
-          accessibilityLabel="Retour"
+          accessibilityLabel={isEn ? 'Back' : 'Retour'}
         >
           <ArrowLeft size={22} color={themeColors.textPrimary} />
         </TouchableOpacity>
@@ -170,7 +175,7 @@ export default function BookReaderScreen() {
             <Text style={[styles.pageTotal, { color: themeColors.textMuted }]}> / {total}</Text>
           </Text>
           <Text style={[styles.progressPctText, { color: themeColors.primary }]}>
-            {progressPct}% lu
+            {isEn ? `${progressPct}% read` : `${progressPct}% lu`}
           </Text>
         </View>
 
@@ -179,7 +184,7 @@ export default function BookReaderScreen() {
           <TouchableOpacity
             onPress={() => handleThemeSwitch('book')}
             style={[styles.themeMiniPill, themeMode === 'book' && styles.themeMiniPillActive]}
-            accessibilityLabel="Thème Livre Papier"
+            accessibilityLabel={isEn ? 'Paper Book Theme' : 'Thème Livre Papier'}
           >
             <BookOpen size={15} color={themeMode === 'book' ? '#8D4A19' : themeColors.textMuted} />
           </TouchableOpacity>
@@ -187,7 +192,7 @@ export default function BookReaderScreen() {
           <TouchableOpacity
             onPress={() => handleThemeSwitch('light')}
             style={[styles.themeMiniPill, themeMode === 'light' && styles.themeMiniPillActive]}
-            accessibilityLabel="Thème Moderne Lumineux"
+            accessibilityLabel={isEn ? 'Clean Modern Theme' : 'Thème Moderne Lumineux'}
           >
             <Sun size={15} color={themeMode === 'light' ? '#4F46E5' : themeColors.textMuted} />
           </TouchableOpacity>
@@ -195,7 +200,7 @@ export default function BookReaderScreen() {
           <TouchableOpacity
             onPress={() => handleThemeSwitch('sage')}
             style={[styles.themeMiniPill, themeMode === 'sage' && styles.themeMiniPillActive]}
-            accessibilityLabel="Thème Forêt Sérénité"
+            accessibilityLabel={isEn ? 'Serene Forest Theme' : 'Thème Forêt Sérénité'}
           >
             <Leaf size={15} color={themeMode === 'sage' ? '#1B6A45' : themeColors.textMuted} />
           </TouchableOpacity>
@@ -203,7 +208,7 @@ export default function BookReaderScreen() {
           <TouchableOpacity
             onPress={() => handleThemeSwitch('dark')}
             style={[styles.themeMiniPill, themeMode === 'dark' && styles.themeMiniPillActive]}
-            accessibilityLabel="Thème Nuit Profonde"
+            accessibilityLabel={isEn ? 'Deep Night Theme' : 'Thème Nuit Profonde'}
           >
             <Moon size={15} color={themeMode === 'dark' ? '#6366F1' : themeColors.textMuted} />
           </TouchableOpacity>
@@ -214,7 +219,7 @@ export default function BookReaderScreen() {
           <TouchableOpacity
             onPress={handleFontDecrease}
             style={styles.fontBtn}
-            accessibilityLabel="Diminuer la taille du texte"
+            accessibilityLabel={isEn ? 'Decrease font size' : 'Diminuer la taille du texte'}
           >
             <Text style={[styles.fontBtnText, { color: themeColors.textPrimary, fontSize: 13 }]}>A-</Text>
           </TouchableOpacity>
@@ -222,7 +227,7 @@ export default function BookReaderScreen() {
           <TouchableOpacity
             onPress={handleFontIncrease}
             style={styles.fontBtn}
-            accessibilityLabel="Augmenter la taille du texte"
+            accessibilityLabel={isEn ? 'Increase font size' : 'Augmenter la taille du texte'}
           >
             <Text style={[styles.fontBtnText, { color: themeColors.textPrimary, fontSize: 16, fontWeight: '800' }]}>A+</Text>
           </TouchableOpacity>
@@ -270,7 +275,7 @@ export default function BookReaderScreen() {
                   ]}
                 >
                   <Text style={[styles.categoryPillText, { color: themeColors.textSecondary }]}>
-                    {currentCategoryInfo.labelFr}
+                    {isEn ? currentCategoryInfo.labelEn : currentCategoryInfo.labelFr}
                   </Text>
                 </View>
               )}
@@ -294,51 +299,52 @@ export default function BookReaderScreen() {
             <View style={[styles.ornamentDiamond, { backgroundColor: themeColors.primary }]} />
           </View>
 
-          {/* SECTION 1: FRANÇAIS */}
-          <View style={styles.languageSection}>
-            <View style={styles.sectionTitleRow}>
-              <View style={[styles.langTag, { backgroundColor: themeColors.frLight }]}>
-                <Text style={[styles.langTagText, { color: themeColors.frAccent }]}>FRANÇAIS</Text>
+          {/* SECTION 1: CHOSEN EUROPEAN LANGUAGE (ENGLISH OR FRANÇAIS) */}
+          {isEn ? (
+            <View style={styles.languageSection}>
+              <View style={styles.sectionTitleRow}>
+                <View style={[styles.langTag, { backgroundColor: themeColors.enLight }]}>
+                  <Text style={[styles.langTagText, { color: themeColors.enAccent }]}>ENGLISH</Text>
+                </View>
+                <AudioButton text={currentPhrase.en} lang="en" size={18} color={themeColors.enAccent} />
               </View>
-              <AudioButton text={currentPhrase.fr} lang="fr" size={18} color={themeColors.frAccent} />
+              <Text
+                style={[
+                  styles.literaryFrText,
+                  {
+                    color: themeColors.textPrimary,
+                    fontSize: 20 + fontSizeDelta,
+                    lineHeight: 30 + fontSizeDelta,
+                  },
+                ]}
+              >
+                “{currentPhrase.en}”
+              </Text>
             </View>
-            <Text
-              style={[
-                styles.literaryFrText,
-                {
-                  color: themeColors.textPrimary,
-                  fontSize: 20 + fontSizeDelta,
-                  lineHeight: 30 + fontSizeDelta,
-                },
-              ]}
-            >
-              « {currentPhrase.fr} »
-            </Text>
-          </View>
-
-          {/* SECTION 2: ENGLISH */}
-          <View style={styles.languageSection}>
-            <View style={styles.sectionTitleRow}>
-              <View style={[styles.langTag, { backgroundColor: themeColors.enLight }]}>
-                <Text style={[styles.langTagText, { color: themeColors.enAccent }]}>ENGLISH</Text>
+          ) : (
+            <View style={styles.languageSection}>
+              <View style={styles.sectionTitleRow}>
+                <View style={[styles.langTag, { backgroundColor: themeColors.frLight }]}>
+                  <Text style={[styles.langTagText, { color: themeColors.frAccent }]}>FRANÇAIS</Text>
+                </View>
+                <AudioButton text={currentPhrase.fr} lang="fr" size={18} color={themeColors.frAccent} />
               </View>
-              <AudioButton text={currentPhrase.en} lang="en" size={18} color={themeColors.enAccent} />
+              <Text
+                style={[
+                  styles.literaryFrText,
+                  {
+                    color: themeColors.textPrimary,
+                    fontSize: 20 + fontSizeDelta,
+                    lineHeight: 30 + fontSizeDelta,
+                  },
+                ]}
+              >
+                « {currentPhrase.fr} »
+              </Text>
             </View>
-            <Text
-              style={[
-                styles.literaryEnText,
-                {
-                  color: themeColors.textSecondary,
-                  fontSize: 17 + fontSizeDelta,
-                  lineHeight: 26 + fontSizeDelta,
-                },
-              ]}
-            >
-              “{currentPhrase.en}”
-            </Text>
-          </View>
+          )}
 
-          {/* SECTION 3: DARI (دری) */}
+          {/* SECTION 2: DARI (دری) */}
           <View
             style={[
               styles.dariPageBlock,
@@ -373,7 +379,7 @@ export default function BookReaderScreen() {
             {settings.showPhonetics && currentPhrase.dariPhonetic && (
               <View style={styles.phoneticBox}>
                 <Text style={[styles.phoneticLabel, { color: themeColors.textMuted }]}>
-                  Prononciation phonétique :
+                  {isEn ? 'Phonetic pronunciation:' : 'Prononciation phonétique :'}
                 </Text>
                 <Text
                   style={[
@@ -390,8 +396,8 @@ export default function BookReaderScreen() {
             )}
           </View>
 
-          {/* Contextual Linguistic Note */}
-          {currentPhrase.literalOrNote && (
+          {/* Contextual Linguistic Note (French note shown only when learning French) */}
+          {!isEn && currentPhrase.literalOrNote && (
             <View
               style={[
                 styles.noteBox,
@@ -443,7 +449,13 @@ export default function BookReaderScreen() {
                 { color: isMastered ? themeColors.accent : themeColors.textPrimary },
               ]}
             >
-              {isMastered ? '✓ Phrase retenue & maîtrisée' : 'Marquer comme comprise & retenue'}
+              {isMastered
+                ? isEn
+                  ? '✓ Phrase learned & mastered'
+                  : '✓ Phrase retenue & maîtrisée'
+                : isEn
+                  ? 'Mark as understood & learned'
+                  : 'Marquer comme comprise & retenue'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -461,10 +473,12 @@ export default function BookReaderScreen() {
           <Sparkles size={20} color={themeColors.secondary} />
           <View style={{ flex: 1 }}>
             <Text style={[styles.motivationTitle, { color: themeColors.textPrimary }]}>
-              Session de lecture active
+              {isEn ? 'Active reading session' : 'Session de lecture active'}
             </Text>
             <Text style={[styles.motivationText, { color: themeColors.textSecondary }]}>
-              {stats.masteredPhraseIds.length} phrases maîtrisées sur {PHRASES.length} au total. Prenez le temps de prononcer chaque phrase à voix haute !
+              {isEn
+                ? `${stats.masteredPhraseIds.length} phrases mastered out of ${PHRASES.length}. Take your time reading each sentence out loud!`
+                : `${stats.masteredPhraseIds.length} phrases maîtrisées sur ${PHRASES.length} au total. Prenez le temps de prononcer chaque phrase à voix haute !`}
             </Text>
           </View>
         </View>
@@ -493,7 +507,9 @@ export default function BookReaderScreen() {
           ]}
         >
           <ChevronLeft size={22} color={themeColors.textPrimary} />
-          <Text style={[styles.navBtnText, { color: themeColors.textPrimary }]}>Précédente</Text>
+          <Text style={[styles.navBtnText, { color: themeColors.textPrimary }]}>
+            {isEn ? 'Previous' : 'Précédente'}
+          </Text>
         </TouchableOpacity>
 
         <View style={styles.navPagePill}>
@@ -521,7 +537,7 @@ export default function BookReaderScreen() {
               { color: currentIndex === total - 1 ? themeColors.textMuted : '#FFFFFF' },
             ]}
           >
-            Suivante
+            {isEn ? 'Next' : 'Suivante'}
           </Text>
           <ChevronRight
             size={22}

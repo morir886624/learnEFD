@@ -48,11 +48,16 @@ export const GrammarComparison: React.FC<GrammarComparisonProps> = ({ comparison
       <View style={styles.header}>
         <View style={[styles.badgePill, { backgroundColor: '#FEE2E2' }]}>
           <ArrowLeftRight size={14} color="#DC2626" />
-          <Text style={styles.badgeText}>COMPARAISON DIRECTE (MURPHY)</Text>
+          <Text style={styles.badgeText}>DIRECT COMPARISON (MURPHY)</Text>
         </View>
         <Text style={[styles.title, { color: themeColors.textPrimary }]}>
-          {comparison.titleFr || comparison.titleEn}
+          {comparison.titleEn}
         </Text>
+        {comparison.titleDari ? (
+          <Text style={[styles.conceptDari, { color: themeColors.textMuted, marginTop: 4, marginBottom: 0 }]}>
+            {comparison.titleDari}
+          </Text>
+        ) : null}
       </View>
 
       {/* Segmented Switcher Buttons */}
@@ -128,7 +133,7 @@ export const GrammarComparison: React.FC<GrammarComparisonProps> = ({ comparison
       >
         {/* Form Formula Box */}
         <View style={styles.formRow}>
-          <Text style={[styles.formLabel, { color: themeColors.textMuted }]}>STRUCTURE :</Text>
+          <Text style={[styles.formLabel, { color: themeColors.textMuted }]}>STRUCTURE:</Text>
           <View style={[styles.formPill, { backgroundColor: themeColors.primaryLight }]}>
             <Text style={[styles.formPillText, { color: themeColors.primary }]}>{item.form}</Text>
           </View>
@@ -136,7 +141,7 @@ export const GrammarComparison: React.FC<GrammarComparisonProps> = ({ comparison
 
         {/* Concept description */}
         <Text style={[styles.conceptFr, { color: themeColors.textPrimary }]}>
-          {item.conceptFr}
+          {item.conceptEn}
         </Text>
         {item.conceptDari ? (
           <Text style={[styles.conceptDari, { color: themeColors.textSecondary }]}>
@@ -147,21 +152,18 @@ export const GrammarComparison: React.FC<GrammarComparisonProps> = ({ comparison
         {/* Example sentence with Audio */}
         <View style={[styles.exampleBox, { backgroundColor: themeColors.surface }]}>
           <View style={styles.exampleTopRow}>
-            <Text style={[styles.exampleTag, { color: themeColors.accent }]}>Exemple concret :</Text>
+            <Text style={[styles.exampleTag, { color: themeColors.accent }]}>Example:</Text>
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => playAudio(item.exampleEn)}
               style={[styles.audioPill, { backgroundColor: themeColors.primary }]}
             >
               <Volume2 size={13} color="#FFFFFF" />
-              <Text style={styles.audioPillText}>Écouter</Text>
+              <Text style={styles.audioPillText}>Listen</Text>
             </TouchableOpacity>
           </View>
           <Text style={[styles.exampleEn, { color: themeColors.textPrimary }]}>
             {`"${item.exampleEn}"`}
-          </Text>
-          <Text style={[styles.exampleFr, { color: themeColors.textSecondary }]}>
-            {item.exampleFr}
           </Text>
           {item.exampleDari ? (
             <Text style={[styles.exampleDariText, { color: themeColors.textMuted }]}>
@@ -176,7 +178,7 @@ export const GrammarComparison: React.FC<GrammarComparisonProps> = ({ comparison
             <View style={styles.dialogueHeader}>
               <MessageSquare size={14} color={themeColors.secondary} />
               <Text style={[styles.dialogueTitle, { color: themeColors.secondary }]}>
-                Dialogue du quotidien :
+                Everyday dialogue:
               </Text>
             </View>
             <Text style={[styles.dialogueLine, { color: themeColors.textPrimary }]}>
@@ -203,10 +205,15 @@ export const GrammarComparison: React.FC<GrammarComparisonProps> = ({ comparison
       >
         <Sparkles size={16} color="#4F46E5" />
         <View style={{ flex: 1 }}>
-          <Text style={styles.takeawayTitle}>La différence clé :</Text>
+          <Text style={styles.takeawayTitle}>Key takeaway:</Text>
           <Text style={[styles.takeawayText, { color: isDark ? '#C7D2FE' : '#312E81' }]}>
-            {comparison.keyContrastFr || comparison.keyContrastEn}
+            {comparison.keyContrastEn}
           </Text>
+          {comparison.keyContrastDari ? (
+            <Text style={[styles.exampleDariText, { color: isDark ? '#C7D2FE' : '#312E81', marginTop: 4 }]}>
+              {comparison.keyContrastDari}
+            </Text>
+          ) : null}
         </View>
       </View>
     </View>

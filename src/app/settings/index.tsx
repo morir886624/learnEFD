@@ -19,11 +19,42 @@ import {
   ShieldCheck,
   Sparkles,
   ChevronRight,
+  Globe,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../../context/AppContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { THEMES_LIST, ThemeMode } from '../../theme/colors';
+import { TargetLanguage } from '../../services/storage';
+
+const LANGUAGE_OPTIONS: {
+  id: TargetLanguage;
+  code: string;
+  flag: string;
+  titleEn: string;
+  titleFr: string;
+  descEn: string;
+  descFr: string;
+}[] = [
+  {
+    id: 'en',
+    code: 'EN',
+    flag: '🇬🇧',
+    titleEn: 'English (en)',
+    titleFr: 'Anglais • English (en)',
+    descEn: 'Learn English with Dari (دری) translations & English interface',
+    descFr: "Apprendre l'anglais avec traductions en Dari (دری)",
+  },
+  {
+    id: 'fr',
+    code: 'FR',
+    flag: '🇫🇷',
+    titleEn: 'French • Français (fr)',
+    titleFr: 'Français (fr)',
+    descEn: 'Learn French with Dari (دری) translations & French interface',
+    descFr: 'Apprendre le français avec traductions en Dari (دری) & interface française',
+  },
+];
 
 export default function SettingsScreen() {
   const {
@@ -34,9 +65,22 @@ export default function SettingsScreen() {
     setFontSizeDelta,
     settings,
     updateSettings,
+    targetLanguage,
+    setTargetLanguage,
+    isEn,
   } = useApp();
 
   const { contentMaxWidth, isTablet } = useResponsive();
+
+  const handleSelectLanguage = async (lang: TargetLanguage) => {
+    if (lang === targetLanguage) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    } catch {
+      // Ignore
+    }
+    await setTargetLanguage(lang);
+  };
 
   const handleSelectTheme = async (mode: ThemeMode) => {
     try {
@@ -64,6 +108,32 @@ export default function SettingsScreen() {
     updateSettings({ speechRate: rate });
   };
 
+  const fontSizeOptions = isEn
+    ? [
+        { label: 'Small', delta: -2 },
+        { label: 'Normal', delta: 0 },
+        { label: 'Large (A+)', delta: 2 },
+        { label: 'Extra Large (A++)', delta: 4 },
+      ]
+    : [
+        { label: 'Petite', delta: -2 },
+        { label: 'Normale', delta: 0 },
+        { label: 'Grande (A+)', delta: 2 },
+        { label: 'Très grande (A++)', delta: 4 },
+      ];
+
+  const speedOptions = isEn
+    ? [
+        { label: 'Slow (0.75x)', val: 0.75 },
+        { label: 'Normal (0.9x)', val: 0.9 },
+        { label: 'Fast (1.1x)', val: 1.1 },
+      ]
+    : [
+        { label: 'Lente (0.75x)', val: 0.75 },
+        { label: 'Normale (0.9x)', val: 0.9 },
+        { label: 'Rapide (1.1x)', val: 1.1 },
+      ];
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: themeColors.background }]}>
       <ScrollView
@@ -76,11 +146,94 @@ export default function SettingsScreen() {
         {/* HEADER */}
         <View style={styles.header}>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>
-            {"Paramètres & Modèles d'Interface"}
+            {isEn ? 'Settings & Preferences' : "Paramètres & Modèles d'Interface"}
           </Text>
           <Text style={[styles.subtitle, { color: themeColors.textSecondary }]}>
-            {"Personnalisez l'ambiance visuelle et le confort de lecture"}
+            {isEn
+              ? 'Choose the language you want to learn and customize your reading comfort'
+              : 'Choisissez la langue à apprendre et personnalisez votre confort de lecture'}
           </Text>
+        </View>
+
+        {/* SECTION 0: LANGUAGE TO LEARN (EN / FR) */}
+        <View style={[styles.sectionTitleRow, { marginTop: 0 }]}>
+          <Globe size={16} color={themeColors.primary} />
+          <Text style={[styles.sectionHeader, { color: themeColors.textMuted }]}>
+            {isEn ? 'LANGUAGE YOU WANT TO LEARN' : 'LANGUE QUE VOUS VOULEZ APPRENDRE'}
+          </Text>
+        </View>
+
+        <View style={styles.themesList}>
+          {LANGUAGE_OPTIONS.map((opt) => {
+            const isSelected = targetLanguage === opt.id;
+            const accent = opt.id === 'en' ? themeColors.enAccent : themeColors.frAccent;
+            const lightBg = opt.id === 'en' ? themeColors.enLight : themeColors.frLight;
+
+            return (
+              <TouchableOpacity
+                key={opt.id}
+                activeOpacity={0.82}
+                onPress={() => handleSelectLanguage(opt.id)}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: isSelected }}
+                style={[
+                  styles.themeCard,
+                  {
+                    backgroundColor: themeColors.surface,
+                    borderColor: isSelected ? accent : themeColors.cardBorder,
+                    borderWidth: isSelected ? 2 : 1,
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.langFlagBox,
+                    {
+                      backgroundColor: lightBg,
+                      borderColor: accent,
+                    },
+                  ]}
+                >
+                  <Text style={styles.langFlagEmoji}>{opt.flag}</Text>
+                </View>
+
+                <View style={styles.themeInfoCol}>
+                  <View style={styles.themeBadgeRow}>
+                    <Text style={[styles.themeBadgeText, { color: accent }]}>
+                      {opt.code} + دری (DARI)
+                    </Text>
+                    {isSelected && (
+                      <View style={[styles.selectedPill, { backgroundColor: lightBg }]}>
+                        <Check size={12} color={accent} />
+                        <Text style={[styles.selectedPillText, { color: accent }]}>
+                          {isEn ? 'Active' : 'Actif'}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <Text style={[styles.themeName, { color: themeColors.textPrimary }]}>
+                    {isEn ? opt.titleEn : opt.titleFr}
+                  </Text>
+                  <Text style={[styles.themeDesc, { color: themeColors.textSecondary }]}>
+                    {isEn ? opt.descEn : opt.descFr}
+                  </Text>
+                </View>
+
+                <View
+                  style={[
+                    styles.radioCircle,
+                    {
+                      borderColor: isSelected ? accent : themeColors.cardBorder,
+                      backgroundColor: isSelected ? accent : 'transparent',
+                    },
+                  ]}
+                >
+                  {isSelected && <Check size={14} color="#FFFFFF" />}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {/* PROMINENT BOOK READER SHORTCUT */}
@@ -101,14 +254,16 @@ export default function SettingsScreen() {
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Text style={[styles.bookBannerTitle, { color: themeColors.textPrimary }]}>
-                Mode Lecture Livre
+                {isEn ? 'Book Reader Mode' : 'Mode Lecture Livre'}
               </Text>
               <View style={[styles.tagNew, { backgroundColor: themeColors.primaryLight }]}>
                 <Text style={[styles.tagNewText, { color: themeColors.primary }]}>IMMERSION</Text>
               </View>
             </View>
             <Text style={[styles.bookBannerSubtitle, { color: themeColors.textSecondary }]}>
-              Affichage page par page avec confort livre papier
+              {isEn
+                ? 'Page-by-page display with paper book comfort'
+                : 'Affichage page par page avec confort livre papier'}
             </Text>
           </View>
           <ChevronRight size={22} color={themeColors.primary} />
@@ -118,7 +273,7 @@ export default function SettingsScreen() {
         <View style={styles.sectionTitleRow}>
           <Palette size={16} color={themeColors.primary} />
           <Text style={[styles.sectionHeader, { color: themeColors.textMuted }]}>
-            {"MODÈLES D'INTERFACE & AMBIANCES DE LECTURE"}
+            {isEn ? 'INTERFACE THEMES & READING AMBIANCE' : "MODÈLES D'INTERFACE & AMBIANCES DE LECTURE"}
           </Text>
         </View>
 
@@ -149,23 +304,23 @@ export default function SettingsScreen() {
                 <View style={styles.themeInfoCol}>
                   <View style={styles.themeBadgeRow}>
                     <Text style={[styles.themeBadgeText, { color: themeColors.primary }]}>
-                      {th.badge}
+                      {isEn ? th.badgeEn : th.badge}
                     </Text>
                     {isSelected && (
                       <View style={[styles.selectedPill, { backgroundColor: themeColors.primaryLight }]}>
                         <Check size={12} color={themeColors.primary} />
                         <Text style={[styles.selectedPillText, { color: themeColors.primary }]}>
-                          Actif
+                          {isEn ? 'Active' : 'Actif'}
                         </Text>
                       </View>
                     )}
                   </View>
 
                   <Text style={[styles.themeName, { color: themeColors.textPrimary }]}>
-                    {th.name}
+                    {isEn ? th.nameEn : th.name}
                   </Text>
                   <Text style={[styles.themeDesc, { color: themeColors.textSecondary }]}>
-                    {th.description}
+                    {isEn ? th.descriptionEn : th.description}
                   </Text>
                 </View>
 
@@ -190,7 +345,7 @@ export default function SettingsScreen() {
         <View style={styles.sectionTitleRow}>
           <Type size={16} color={themeColors.primary} />
           <Text style={[styles.sectionHeader, { color: themeColors.textMuted }]}>
-            CONFORT DE LECTURE & TAILLE DE POLICE
+            {isEn ? 'READING COMFORT & FONT SIZE' : 'CONFORT DE LECTURE & TAILLE DE POLICE'}
           </Text>
         </View>
 
@@ -201,20 +356,17 @@ export default function SettingsScreen() {
           ]}
         >
           <Text style={[styles.rowTitle, { color: themeColors.textPrimary }]}>
-            Taille des caractères pour la lecture
+            {isEn ? 'Reading text size' : 'Taille des caractères pour la lecture'}
           </Text>
           <Text style={[styles.rowSubtitle, { color: themeColors.textSecondary, marginBottom: 12 }]}>
-            Ajustez la taille du texte pour les phrases françaises, anglaises et dari
+            {isEn
+              ? 'Adjust font size for English and Dari sentences'
+              : 'Ajustez la taille du texte pour les phrases françaises et dari'}
           </Text>
 
           {/* Size Pills */}
           <View style={styles.fontSizeRow}>
-            {[
-              { label: 'Petite', delta: -2 },
-              { label: 'Normale', delta: 0 },
-              { label: 'Grande (A+)', delta: 2 },
-              { label: 'Très grande (A++)', delta: 4 },
-            ].map((sizeOpt) => {
+            {fontSizeOptions.map((sizeOpt) => {
               const isSelected = fontSizeDelta === sizeOpt.delta;
               return (
                 <TouchableOpacity
@@ -255,35 +407,37 @@ export default function SettingsScreen() {
             <View style={styles.previewHeader}>
               <Sparkles size={14} color={themeColors.primary} />
               <Text style={[styles.previewLabel, { color: themeColors.primary }]}>
-                Aperçu instantané avec le thème sélectionné
+                {isEn ? 'Live preview with selected theme & language' : 'Aperçu instantané avec le thème et la langue'}
               </Text>
             </View>
 
-            <Text
-              style={[
-                styles.previewFr,
-                {
-                  color: themeColors.textPrimary,
-                  fontSize: 16 + fontSizeDelta,
-                  lineHeight: 24 + fontSizeDelta,
-                },
-              ]}
-            >
-              {"« Lire ouvre les portes d'un monde infini. »"}
-            </Text>
-
-            <Text
-              style={[
-                styles.previewEn,
-                {
-                  color: themeColors.textSecondary,
-                  fontSize: 14 + fontSizeDelta,
-                  lineHeight: 20 + fontSizeDelta,
-                },
-              ]}
-            >
-              “Reading opens the doors of an infinite world.”
-            </Text>
+            {isEn ? (
+              <Text
+                style={[
+                  styles.previewPrimary,
+                  {
+                    color: themeColors.textPrimary,
+                    fontSize: 16 + fontSizeDelta,
+                    lineHeight: 24 + fontSizeDelta,
+                  },
+                ]}
+              >
+                “Reading opens the doors of an infinite world.”
+              </Text>
+            ) : (
+              <Text
+                style={[
+                  styles.previewPrimary,
+                  {
+                    color: themeColors.textPrimary,
+                    fontSize: 16 + fontSizeDelta,
+                    lineHeight: 24 + fontSizeDelta,
+                  },
+                ]}
+              >
+                {"« Lire ouvre les portes d'un monde infini. »"}
+              </Text>
+            )}
 
             <Text
               style={[
@@ -304,7 +458,7 @@ export default function SettingsScreen() {
         <View style={styles.sectionTitleRow}>
           <Volume2 size={16} color={themeColors.primary} />
           <Text style={[styles.sectionHeader, { color: themeColors.textMuted }]}>
-            OPTIONS AUDIO & PHONÉTIQUE
+            {isEn ? 'AUDIO & PHONETIC OPTIONS' : 'OPTIONS AUDIO & PHONÉTIQUE'}
           </Text>
         </View>
 
@@ -321,10 +475,12 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.rowTextCol}>
               <Text style={[styles.rowTitle, { color: themeColors.textPrimary }]}>
-                Phonétique Dari (Lettres latines)
+                {isEn ? 'Dari Phonetics (Latin script)' : 'Phonétique Dari (Lettres latines)'}
               </Text>
               <Text style={[styles.rowSubtitle, { color: themeColors.textSecondary }]}>
-                Affiche la transcription pour faciliter la prononciation du Dari
+                {isEn
+                  ? 'Show Latin transcription to help pronounce Dari'
+                  : 'Affiche la transcription pour faciliter la prononciation du Dari'}
               </Text>
             </View>
             <Switch
@@ -344,20 +500,18 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.rowTextCol}>
               <Text style={[styles.rowTitle, { color: themeColors.textPrimary }]}>
-                Vitesse de la voix
+                {isEn ? 'Voice Speed' : 'Vitesse de la voix'}
               </Text>
               <Text style={[styles.rowSubtitle, { color: themeColors.textSecondary }]}>
-                Ajustez le débit de la synthèse vocale française et anglaise
+                {isEn
+                  ? 'Adjust text-to-speech playback rate'
+                  : 'Ajustez le débit de la synthèse vocale'}
               </Text>
             </View>
           </View>
 
           <View style={styles.speedRow}>
-            {[
-              { label: 'Lente (0.75x)', val: 0.75 },
-              { label: 'Normale (0.9x)', val: 0.9 },
-              { label: 'Rapide (1.1x)', val: 1.1 },
-            ].map((spd) => {
+            {speedOptions.map((spd) => {
               const isSelected = Math.abs(settings.speechRate - spd.val) < 0.05;
               return (
                 <TouchableOpacity
@@ -390,7 +544,7 @@ export default function SettingsScreen() {
         <View style={styles.sectionTitleRow}>
           <Smartphone size={16} color="#10B981" />
           <Text style={[styles.sectionHeader, { color: themeColors.textMuted }]}>
-            APPAREIL & NIVEAUX
+            {isEn ? 'DEVICE & CEFR LEVELS' : 'APPAREIL & NIVEAUX'}
           </Text>
         </View>
 
@@ -406,12 +560,18 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.rowTextCol}>
               <Text style={[styles.rowTitle, { color: themeColors.textPrimary }]}>
-                Format détecté : {isTablet ? 'Tablette / iPad' : 'Smartphone'}
+                {isEn
+                  ? `Detected format: ${isTablet ? 'Tablet / iPad' : 'Smartphone'}`
+                  : `Format détecté : ${isTablet ? 'Tablette / iPad' : 'Smartphone'}`}
               </Text>
               <Text style={[styles.rowSubtitle, { color: themeColors.textSecondary }]}>
                 {isTablet
-                  ? 'Mode Maître-Détail activé avec double colonne.'
-                  : 'Mode Mobile compact activé avec cartes fluides.'}
+                  ? isEn
+                    ? 'Master-Detail dual-column layout enabled.'
+                    : 'Mode Maître-Détail activé avec double colonne.'
+                  : isEn
+                    ? 'Compact fluid mobile layout enabled.'
+                    : 'Mode Mobile compact activé avec cartes fluides.'}
               </Text>
             </View>
           </View>
@@ -424,10 +584,12 @@ export default function SettingsScreen() {
             </View>
             <View style={styles.rowTextCol}>
               <Text style={[styles.rowTitle, { color: themeColors.textPrimary }]}>
-                Niveaux CECRL Couverts
+                {isEn ? 'CEFR Levels Covered' : 'Niveaux CECRL Couverts'}
               </Text>
               <Text style={[styles.rowSubtitle, { color: themeColors.textSecondary }]}>
-                A1 (Débutant) • A2 (Élémentaire) • B1 (Intermédiaire autonome)
+                {isEn
+                  ? 'A1 (Beginner) • A2 (Elementary) • B1 (Intermediate) • B2 (Advanced)'
+                  : 'A1 (Débutant) • A2 (Élémentaire) • B1 (Intermédiaire) • B2 (Avancé)'}
               </Text>
             </View>
           </View>
@@ -460,13 +622,25 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     marginTop: 2,
   },
+  langFlagBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  langFlagEmoji: {
+    fontSize: 22,
+  },
   bookBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
     borderRadius: 18,
     borderWidth: 1.5,
-    marginBottom: 20,
+    marginTop: 4,
+    marginBottom: 14,
     gap: 12,
   },
   bookBannerIcon: {
@@ -617,11 +791,8 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
-  previewFr: {
+  previewPrimary: {
     fontWeight: '700',
-  },
-  previewEn: {
-    fontStyle: 'italic',
   },
   previewDari: {
     fontWeight: '600',

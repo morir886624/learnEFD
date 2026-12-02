@@ -14,7 +14,7 @@ export const PracticeModeSwitcher: React.FC<PracticeModeSwitcherProps> = ({
   activeMode,
   onChangeMode,
 }) => {
-  const { themeColors } = useApp();
+  const { themeColors, isEn } = useApp();
 
   const handleSelect = (mode: PracticeMode) => {
     if (mode === activeMode) return;
@@ -29,7 +29,7 @@ export const PracticeModeSwitcher: React.FC<PracticeModeSwitcherProps> = ({
   const tabs: { id: PracticeMode; label: string; icon: React.ReactNode }[] = [
     {
       id: 'explorer',
-      label: 'Explorer',
+      label: isEn ? 'Explorer' : 'Explorer',
       icon: (
         <BookOpen
           size={16}
@@ -39,7 +39,7 @@ export const PracticeModeSwitcher: React.FC<PracticeModeSwitcherProps> = ({
     },
     {
       id: 'flashcards',
-      label: 'Flashcards 3D',
+      label: isEn ? '3D Flashcards' : 'Flashcards 3D',
       icon: (
         <Layers
           size={16}
@@ -49,7 +49,7 @@ export const PracticeModeSwitcher: React.FC<PracticeModeSwitcherProps> = ({
     },
     {
       id: 'quiz',
-      label: 'Quiz & Tests',
+      label: isEn ? 'Quiz & Tests' : 'Quiz & Tests',
       icon: (
         <Award
           size={16}

@@ -31,7 +31,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
     return (
       <View style={[styles.emptyBox, { backgroundColor: themeColors.surface }]}>
         <Text style={[styles.emptyText, { color: themeColors.textSecondary }]}>
-          Aucun mot dans cette sélection.
+          No words in this selection.
         </Text>
       </View>
     );
@@ -92,17 +92,17 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
       {/* Progress Bar & Counter */}
       <View style={styles.progressHeader}>
         <Text style={[styles.counterText, { color: themeColors.textSecondary }]}>
-          Carte {currentIndex + 1} sur {items.length}
+          Card {currentIndex + 1} of {items.length}
         </Text>
         <View style={styles.statusBadges}>
           {isMastered ? (
             <View style={styles.masteredTag}>
-              <Text style={styles.masteredTagText}>Maîtrisé ✓</Text>
+              <Text style={styles.masteredTagText}>Mastered ✓</Text>
             </View>
           ) : null}
           {isReview ? (
             <View style={styles.reviewTag}>
-              <Text style={styles.reviewTagText}>À réviser ★</Text>
+              <Text style={styles.reviewTagText}>To review ★</Text>
             </View>
           ) : null}
         </View>
@@ -141,7 +141,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
         <View style={styles.cardTopRow}>
           <View style={[styles.sideBadge, { backgroundColor: `${accentColor}15` }]}>
             <Text style={[styles.sideBadgeText, { color: accentColor }]}>
-              {isFlipped ? 'VERSO • SENS & EXEMPLE' : 'RECTO • TERME ANGLAIS'}
+              {isFlipped ? 'BACK • MEANING & EXAMPLE' : 'FRONT • ENGLISH TERM'}
             </Text>
           </View>
           <View style={styles.sourceRow}>
@@ -156,7 +156,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
           /* FRONT SIDE */
           <View style={styles.frontBody}>
             <Text style={[styles.posLabel, { color: themeColors.textMuted }]}>
-              {currentItem.partOfSpeech.toUpperCase()} • NIVEAU {currentItem.level}
+              {currentItem.partOfSpeech.toUpperCase()} • LEVEL {currentItem.level}
             </Text>
             <Text style={[styles.frontWord, { color: themeColors.textPrimary }]}>
               {currentItem.wordEn}
@@ -185,7 +185,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
             >
               <Volume2 size={18} color={accentColor} />
               <Text style={[styles.speakButtonText, { color: accentColor }]}>
-                Écouter la prononciation
+                Listen to pronunciation
               </Text>
             </TouchableOpacity>
           </View>
@@ -197,7 +197,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
             </Text>
 
             <Text style={[styles.backMeaningFr, { color: themeColors.textPrimary }]}>
-              🇫🇷 {currentItem.meaningFr}
+              🇬🇧 {currentItem.meaningEn}
             </Text>
 
             <Text style={[styles.backMeaningDari, { color: themeColors.textPrimary }]}>
@@ -212,7 +212,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
             >
               <View style={styles.backExampleHeader}>
                 <Text style={[styles.backExampleTitle, { color: themeColors.textMuted }]}>
-                  EXEMPLE (MURPHY / AZAR)
+                  EXAMPLE (MURPHY / AZAR)
                 </Text>
                 <TouchableOpacity onPress={() => speakText(currentItem.exampleEn)}>
                   <Volume2 size={15} color={accentColor} />
@@ -220,9 +220,6 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
               </View>
               <Text style={[styles.backExampleEn, { color: themeColors.textPrimary }]}>
                 {`"${currentItem.exampleEn}"`}
-              </Text>
-              <Text style={[styles.backExampleFr, { color: themeColors.textSecondary }]}>
-                {currentItem.exampleFr}
               </Text>
               <Text style={[styles.backExampleDari, { color: themeColors.textMuted }]}>
                 {currentItem.exampleDari}
@@ -234,7 +231,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
         <View style={styles.flipHintRow}>
           <RotateCw size={13} color={themeColors.textMuted} />
           <Text style={[styles.flipHintText, { color: themeColors.textMuted }]}>
-            Touchez la carte pour retourner (Recto / Verso)
+            Tap card to flip (Front / Back)
           </Text>
         </View>
       </TouchableOpacity>
@@ -261,7 +258,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
           style={[styles.markBtn, { backgroundColor: '#FEF9C3', borderColor: '#FDE047' }]}
         >
           <Bookmark size={15} color="#A16207" />
-          <Text style={[styles.markBtnText, { color: '#A16207' }]}>À revoir</Text>
+          <Text style={[styles.markBtnText, { color: '#A16207' }]}>Review</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -269,7 +266,7 @@ export const VocabularyFlashcardView: React.FC<VocabularyFlashcardViewProps> = (
           style={[styles.markBtn, { backgroundColor: '#DCFCE7', borderColor: '#86EFAC' }]}
         >
           <CircleCheck size={15} color="#15803D" />
-          <Text style={[styles.markBtnText, { color: '#15803D' }]}>Maîtrisé</Text>
+          <Text style={[styles.markBtnText, { color: '#15803D' }]}>Mastered</Text>
         </TouchableOpacity>
 
         <TouchableOpacity

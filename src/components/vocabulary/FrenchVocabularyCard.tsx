@@ -213,11 +213,8 @@ export const FrenchVocabularyCard: React.FC<FrenchVocabularyCardProps> = ({
         </TouchableOpacity>
       </View>
 
-      {/* Meanings: English + Dari */}
+      {/* Meanings: Dari */}
       <View style={styles.meaningsBox}>
-        <Text style={[styles.meaningEn, { color: themeColors.textPrimary }]}>
-          🇬🇧 {item.meaningEn}
-        </Text>
         <View style={styles.dariRow}>
           <Text style={[styles.meaningDari, { color: themeColors.textPrimary }]}>
             {item.meaningDari}
@@ -255,9 +252,6 @@ export const FrenchVocabularyCard: React.FC<FrenchVocabularyCardProps> = ({
         <Text style={[styles.exampleFr, { color: themeColors.textPrimary }]}>
           {`"${item.exampleFr}"`}
         </Text>
-        <Text style={[styles.exampleEn, { color: themeColors.textSecondary }]}>
-          🇬🇧 {item.exampleEn}
-        </Text>
         <Text style={[styles.exampleDari, { color: themeColors.textMuted }]}>
           {item.exampleDari}
         </Text>
@@ -277,11 +271,10 @@ export const FrenchVocabularyCard: React.FC<FrenchVocabularyCardProps> = ({
           <TriangleAlert size={14} color="#DC2626" />
           <View style={{ flex: 1 }}>
             <Text style={styles.falseFriendTitle}>
-              FAUX AMI : Ne pas confondre avec &quot;{item.falseFriendWarning.englishLookalike}&quot; !
+              SENS EXACT EN FRANÇAIS :
             </Text>
             <Text style={styles.falseFriendText}>
-              En français, cela signifie : {item.falseFriendWarning.trueMeaningFr} (
-              {item.falseFriendWarning.trueMeaningEn}).
+              En français, ce mot signifie : {item.falseFriendWarning.trueMeaningFr}.
             </Text>
           </View>
         </View>

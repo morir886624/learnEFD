@@ -215,7 +215,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
           </View>
 
           <Text style={[styles.finishedTitle, { color: themeColors.textPrimary }]}>
-            {isMastered ? 'Leçon Maîtrisée !' : 'Bon entraînement !'}
+            {isMastered ? 'Lesson Mastered!' : 'Good Practice!'}
           </Text>
 
           <Text style={[styles.finishedSubtitle, { color: themeColors.textSecondary }]}>
@@ -242,8 +242,8 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
 
           <Text style={[styles.finishedAdvice, { color: themeColors.textSecondary }]}>
             {isMastered
-              ? 'Félicitations ! Vous avez assimilé les nuances de cette règle selon Murphy et Azar.'
-              : 'Continuez à vous exercer pour ancrer ces automatismes grammaticaux dans vos réflexes.'}
+              ? 'Congratulations! You have mastered the nuances of this grammar rule.'
+              : 'Keep practicing to build strong automatic grammar reflexes.'}
           </Text>
 
           <TouchableOpacity
@@ -252,7 +252,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
             style={[styles.actionButton, { backgroundColor: themeColors.primary }]}
           >
             <RotateCcw size={18} color="#FFFFFF" />
-            <Text style={styles.actionButtonText}>Recommencer l’entraînement</Text>
+            <Text style={styles.actionButtonText}>Restart Practice</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -275,7 +275,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
       <View style={styles.exerciseHeader}>
         <View style={styles.exerciseProgressInfo}>
           <Text style={[styles.questionCounter, { color: themeColors.textMuted }]}>
-            Exercice {currentIndex + 1} sur {exercises.length}
+            Exercise {currentIndex + 1} of {exercises.length}
           </Text>
           <View style={[styles.sourcePill, { backgroundColor: themeColors.surfaceSubtle }]}>
             <Text style={[styles.sourceText, { color: themeColors.primary }]}>
@@ -301,7 +301,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
       {/* Prompt / Instruction */}
       <View style={styles.promptArea}>
         <Text style={[styles.promptFr, { color: themeColors.textPrimary }]}>
-          {currentExercise.promptFr}
+          {currentExercise.promptEn}
         </Text>
         {currentExercise.promptDari ? (
           <Text style={[styles.promptDari, { color: themeColors.textSecondary }]}>
@@ -375,10 +375,12 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
       {/* 2. SENTENCE SCRAMBLE */}
       {currentExercise.type === 'sentence-scramble' && (
         <View style={styles.drillBody}>
-          {/* Target Translation */}
-          <Text style={[styles.scrambleTranslation, { color: themeColors.textSecondary }]}>
-            {`"${(currentExercise as SentenceScrambleExercise).translationFr}"`}
-          </Text>
+          {/* Target Translation in Dari */}
+          {(currentExercise as SentenceScrambleExercise).translationDari ? (
+            <Text style={[styles.scrambleTranslation, { color: themeColors.textSecondary, textAlign: 'right' }]}>
+              {(currentExercise as SentenceScrambleExercise).translationDari}
+            </Text>
+          ) : null}
 
           {/* Constructed Answer Area */}
           <View
@@ -396,7 +398,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
           >
             {scrambleAnswer.length === 0 ? (
               <Text style={[styles.placeholderText, { color: themeColors.textMuted }]}>
-                Touchez les mots ci-dessous pour assembler la phrase...
+                Tap the words below to build the sentence...
               </Text>
             ) : (
               <View style={styles.tokenFlow}>
@@ -418,7 +420,6 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
           {/* Available Word Bank */}
           <View style={styles.wordBank}>
             {(currentExercise as SentenceScrambleExercise).tokens.map((token, idx) => {
-              // Count how many times this token appears in answer vs tokens
               const countInAnswer = scrambleAnswer.filter((t) => t === token).length;
               const totalInTokens = (currentExercise as SentenceScrambleExercise).tokens.filter(
                 (t) => t === token
@@ -454,7 +455,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
       {currentExercise.type === 'error-hunter' && (
         <View style={styles.drillBody}>
           <Text style={[styles.errorHunterPromptNote, { color: themeColors.textMuted }]}>
-            Touchez la partie soulignée qui contient une faute :
+            Tap the underlined part containing an error:
           </Text>
 
           <View style={styles.segmentsRow}>
@@ -517,10 +518,10 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
         <View style={styles.drillBody}>
           <View style={[styles.targetMeaningCard, { backgroundColor: themeColors.surfaceSubtle }]}>
             <Text style={[styles.targetMeaningHeader, { color: themeColors.primary }]}>
-              Sens recherché :
+              Target meaning:
             </Text>
             <Text style={[styles.targetMeaningText, { color: themeColors.textPrimary }]}>
-              {`"${(currentExercise as DiscriminationExercise).targetMeaningFr}"`}
+              {`"${(currentExercise as DiscriminationExercise).targetMeaningEn}"`}
             </Text>
             {(currentExercise as DiscriminationExercise).targetMeaningDari ? (
               <Text style={[styles.targetMeaningDari, { color: themeColors.textSecondary }]}>
@@ -597,18 +598,18 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
             {isCurrentCorrect ? (
               <>
                 <CircleCheck size={20} color="#16A34A" />
-                <Text style={styles.feedbackCorrectTitle}>Exact ! Excellente réponse</Text>
+                <Text style={styles.feedbackCorrectTitle}>Correct! Great answer</Text>
               </>
             ) : (
               <>
                 <CircleX size={20} color="#DC2626" />
-                <Text style={styles.feedbackIncorrectTitle}>Pas tout à fait...</Text>
+                <Text style={styles.feedbackIncorrectTitle}>Not quite...</Text>
               </>
             )}
           </View>
 
           <Text style={styles.feedbackExplanation}>
-            {currentExercise.explanationFr || currentExercise.explanationEn}
+            {currentExercise.explanationEn}
           </Text>
 
           {currentExercise.explanationDari ? (
@@ -619,7 +620,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
         </View>
       )}
 
-      {/* ACTION BUTTON: VERIFIER or SUIVANT */}
+      {/* ACTION BUTTON: CHECK or NEXT */}
       <View style={styles.footerAction}>
         {!isAnswerChecked ? (
           <TouchableOpacity
@@ -635,7 +636,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
               },
             ]}
           >
-            <Text style={styles.checkButtonText}>Vérifier la réponse</Text>
+            <Text style={styles.checkButtonText}>Check Answer</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -644,7 +645,7 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
             style={[styles.checkButton, { backgroundColor: isCurrentCorrect ? '#16A34A' : themeColors.primary }]}
           >
             <Text style={styles.checkButtonText}>
-              {currentIndex + 1 < exercises.length ? 'Question suivante' : 'Terminer l’entraînement'}
+              {currentIndex + 1 < exercises.length ? 'Next Question' : 'Finish Practice'}
             </Text>
             <ArrowRight size={18} color="#FFFFFF" />
           </TouchableOpacity>

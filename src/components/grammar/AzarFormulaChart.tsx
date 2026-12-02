@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { ChevronDown, ChevronUp, Table, Info } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Table } from 'lucide-react-native';
 import { AzarChart } from '../../types/grammar';
 import { useApp } from '../../context/AppContext';
 
@@ -31,11 +31,16 @@ export const AzarFormulaChart: React.FC<AzarFormulaChartProps> = ({ chart }) => 
         <View style={styles.titleGroup}>
           <View style={[styles.badge, { backgroundColor: '#E0E7FF' }]}>
             <Table size={14} color="#3730A3" />
-            <Text style={styles.badgeText}>TABLEAU SYNTAXIQUE (AZAR)</Text>
+            <Text style={styles.badgeText}>SYNTAX CHART (AZAR)</Text>
           </View>
           <Text style={[styles.title, { color: themeColors.textPrimary }]}>
-            {chart.titleFr || chart.title}
+            {chart.title}
           </Text>
+          {chart.titleDari ? (
+            <Text style={[styles.cellNotes, { color: themeColors.textMuted, fontStyle: 'normal', textAlign: 'right' }]}>
+              {chart.titleDari}
+            </Text>
+          ) : null}
         </View>
         <View style={[styles.toggleIconCircle, { backgroundColor: themeColors.surfaceSubtle }]}>
           {isExpanded ? (
@@ -95,14 +100,6 @@ export const AzarFormulaChart: React.FC<AzarFormulaChartProps> = ({ chart }) => 
                   <Text style={[styles.cellNotes, { color: themeColors.textSecondary }]}>
                     {row.notes}
                   </Text>
-                )}
-                {row.notesFr && (
-                  <View style={styles.noteFrRow}>
-                    <Info size={11} color={themeColors.textMuted} />
-                    <Text style={[styles.cellNotesFr, { color: themeColors.textMuted }]}>
-                      {row.notesFr}
-                    </Text>
-                  </View>
                 )}
               </View>
             </View>

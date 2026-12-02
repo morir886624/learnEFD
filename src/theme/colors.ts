@@ -3,8 +3,11 @@ export type ThemeMode = 'book' | 'light' | 'dark' | 'sage';
 export interface ThemeInfo {
   id: ThemeMode;
   name: string;
+  nameEn: string;
   description: string;
+  descriptionEn: string;
   badge: string;
+  badgeEn: string;
   previewColor: string;
   previewBg: string;
 }
@@ -13,32 +16,44 @@ export const THEMES_LIST: ThemeInfo[] = [
   {
     id: 'book',
     name: 'Livre Papier (Sépia)',
+    nameEn: 'Paper Book (Sepia)',
     description: 'Fond papier jauni façon roman, idéal pour dévorer les phrases sans fatigue',
+    descriptionEn: 'Warm novel-style paper background, ideal for comfortable eye-strain-free reading',
     badge: '📖 Confort de lecture',
+    badgeEn: '📖 Reading comfort',
     previewColor: '#8D4A19',
     previewBg: '#F7F1DF',
   },
   {
     id: 'light',
     name: 'Moderne Épuré',
+    nameEn: 'Clean Modern',
     description: 'Interface contemporaine lumineuse et dynamique',
+    descriptionEn: 'Bright, crisp, and contemporary interface',
     badge: '☀️ Moderne',
+    badgeEn: '☀️ Modern',
     previewColor: '#4F46E5',
     previewBg: '#F8FAFC',
   },
   {
     id: 'dark',
     name: 'Nuit Profonde',
+    nameEn: 'Deep Night',
     description: 'Mode sombre anti-reflets idéal pour lire le soir',
+    descriptionEn: 'Low-glare dark mode ideal for evening study',
     badge: '🌙 Nuit',
+    badgeEn: '🌙 Night',
     previewColor: '#6366F1',
     previewBg: '#0B0F17',
   },
   {
     id: 'sage',
     name: 'Forêt Sérénité',
+    nameEn: 'Serene Forest',
     description: 'Teinte sauge douce et apaisante inspirée des liseuses',
+    descriptionEn: 'Soft, calming sage tint inspired by e-readers',
     badge: '🍃 Sérénité',
+    badgeEn: '🍃 Serenity',
     previewColor: '#1B6A45',
     previewBg: '#EDF4EE',
   },

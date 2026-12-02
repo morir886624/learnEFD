@@ -24,7 +24,10 @@ const DEFAULT_VOCABULARY_PROGRESS: VocabularyUserProgress = {
   deckScores: {},
 };
 
+export type TargetLanguage = 'en' | 'fr';
+
 export interface AppSettings {
+  targetLanguage: TargetLanguage;
   showPhonetics: boolean;
   speechRate: number;
   darkMode: boolean;
@@ -33,6 +36,7 @@ export interface AppSettings {
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
+  targetLanguage: 'fr',
   showPhonetics: true,
   speechRate: 0.9,
   darkMode: false,
@@ -129,9 +133,11 @@ export const StorageService = {
       if (!themeMode) {
         themeMode = parsed.darkMode ? 'dark' : 'book';
       }
+      const targetLanguage: TargetLanguage = parsed.targetLanguage === 'en' ? 'en' : 'fr';
       return {
         ...DEFAULT_SETTINGS,
         ...parsed,
+        targetLanguage,
         themeMode,
         darkMode: themeMode === 'dark',
         fontSizeDelta: typeof parsed.fontSizeDelta === 'number' ? parsed.fontSizeDelta : 0,

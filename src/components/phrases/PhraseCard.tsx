@@ -13,8 +13,8 @@ interface PhraseCardProps {
   isCompact?: boolean;
 }
 
-export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, onPress, isCompact = false }) => {
-  const { themeColors, favorites, toggleFavorite, settings, stats, fontSizeDelta } = useApp();
+export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, isCompact = false }) => {
+  const { themeColors, favorites, toggleFavorite, settings, stats, fontSizeDelta, isEn } = useApp();
   const isFav = favorites.includes(phrase.id);
   const isMastered = stats.masteredPhraseIds.includes(phrase.id);
 
@@ -43,7 +43,9 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, onPress, isCompa
           <LevelBadge level={phrase.level} />
           {isMastered && (
             <View style={[styles.masteredPill, { backgroundColor: themeColors.accentLight }]}>
-              <Text style={[styles.masteredText, { color: themeColors.accent }]}>✓ Maîtrisé</Text>
+              <Text style={[styles.masteredText, { color: themeColors.accent }]}>
+                {isEn ? '✓ Mastered' : '✓ Maîtrisé'}
+              </Text>
             </View>
           )}
         </View>
@@ -52,7 +54,15 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, onPress, isCompa
           onPress={handleToggleFav}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           style={styles.favBtn}
-          accessibilityLabel={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          accessibilityLabel={
+            isFav
+              ? isEn
+                ? 'Remove from favorites'
+                : 'Retirer des favoris'
+              : isEn
+                ? 'Add to favorites'
+                : 'Ajouter aux favoris'
+          }
         >
           <Bookmark
             size={22}
@@ -62,33 +72,52 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, onPress, isCompa
         </TouchableOpacity>
       </View>
 
-      {/* Language 1: Français */}
-      <View style={[styles.langBlock, { borderLeftColor: themeColors.frAccent }]}>
-        <View style={styles.langHeader}>
-          <View style={[styles.langTag, { backgroundColor: themeColors.frLight }]}>
-            <Text style={[styles.langTagText, { color: themeColors.frAccent }]}>FRANÇAIS</Text>
+      {/* Chosen European Language: Français OR English */}
+      {isEn ? (
+        <View style={[styles.langBlock, { borderLeftColor: themeColors.enAccent }]}>
+          <View style={styles.langHeader}>
+            <View style={[styles.langTag, { backgroundColor: themeColors.enLight }]}>
+              <Text style={[styles.langTagText, { color: themeColors.enAccent }]}>ENGLISH</Text>
+            </View>
+            <AudioButton text={phrase.en} lang="en" size={17} color={themeColors.enAccent} />
           </View>
-          <AudioButton text={phrase.fr} lang="fr" size={17} color={themeColors.frAccent} />
+          <Text
+            style={[
+              styles.mainText,
+              {
+                color: themeColors.textPrimary,
+                fontSize: 16 + fontSizeDelta,
+                lineHeight: 22 + fontSizeDelta,
+              },
+            ]}
+          >
+            {phrase.en}
+          </Text>
         </View>
-        <Text style={[styles.mainText, { color: themeColors.textPrimary, fontSize: 16 + fontSizeDelta, lineHeight: 22 + fontSizeDelta }]}>
-          {phrase.fr}
-        </Text>
-      </View>
-
-      {/* Language 2: English */}
-      <View style={[styles.langBlock, { borderLeftColor: themeColors.enAccent }]}>
-        <View style={styles.langHeader}>
-          <View style={[styles.langTag, { backgroundColor: themeColors.enLight }]}>
-            <Text style={[styles.langTagText, { color: themeColors.enAccent }]}>ENGLISH</Text>
+      ) : (
+        <View style={[styles.langBlock, { borderLeftColor: themeColors.frAccent }]}>
+          <View style={styles.langHeader}>
+            <View style={[styles.langTag, { backgroundColor: themeColors.frLight }]}>
+              <Text style={[styles.langTagText, { color: themeColors.frAccent }]}>FRANÇAIS</Text>
+            </View>
+            <AudioButton text={phrase.fr} lang="fr" size={17} color={themeColors.frAccent} />
           </View>
-          <AudioButton text={phrase.en} lang="en" size={17} color={themeColors.enAccent} />
+          <Text
+            style={[
+              styles.mainText,
+              {
+                color: themeColors.textPrimary,
+                fontSize: 16 + fontSizeDelta,
+                lineHeight: 22 + fontSizeDelta,
+              },
+            ]}
+          >
+            {phrase.fr}
+          </Text>
         </View>
-        <Text style={[styles.mainText, { color: themeColors.textPrimary, fontSize: 16 + fontSizeDelta, lineHeight: 22 + fontSizeDelta }]}>
-          {phrase.en}
-        </Text>
-      </View>
+      )}
 
-      {/* Language 3: Dari (دری) */}
+      {/* Companion Language: Dari (دری) */}
       <View
         style={[
           styles.dariBlock,
@@ -119,7 +148,7 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, onPress, isCompa
         {settings.showPhonetics && phrase.dariPhonetic && (
           <View style={styles.phoneticContainer}>
             <Text style={[styles.phoneticLabel, { color: themeColors.textMuted }]}>
-              Prononciation :
+              {isEn ? 'Pronunciation:' : 'Prononciation :'}
             </Text>
             <Text style={[styles.phoneticText, { color: themeColors.dariAccent, fontSize: 13 + fontSizeDelta }]}>
               {phrase.dariPhonetic}
@@ -128,8 +157,8 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, onPress, isCompa
         )}
       </View>
 
-      {/* Contextual Note / Grammar */}
-      {!isCompact && phrase.literalOrNote && (
+      {/* Contextual Note / Grammar (French note shown only when learning French) */}
+      {!isEn && !isCompact && phrase.literalOrNote && (
         <View style={[styles.noteRow, { backgroundColor: themeColors.surfaceSubtle }]}>
           <Info size={14} color={themeColors.textSecondary} style={{ marginRight: 6, marginTop: 2 }} />
           <Text style={[styles.noteText, { color: themeColors.textSecondary, fontSize: 12 + fontSizeDelta }]}>

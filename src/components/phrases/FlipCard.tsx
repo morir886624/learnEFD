@@ -18,9 +18,8 @@ export const FlipCard: React.FC<FlipCardProps> = ({
   phrase,
   onMastered,
   onReview,
-  promptLang: _promptLang = 'fr',
 }) => {
-  const { themeColors, settings, stats, fontSizeDelta } = useApp();
+  const { themeColors, settings, stats, fontSizeDelta, isEn } = useApp();
   const [isFlipped, setIsFlipped] = useState(false);
   const [animatedValue] = useState(() => new Animated.Value(0));
 
@@ -74,6 +73,9 @@ export const FlipCard: React.FC<FlipCardProps> = ({
   const isMastered = stats.masteredPhraseIds?.includes(phrase.id);
   const isReview = stats.reviewPhraseIds?.includes(phrase.id);
 
+  const frontText = isEn ? phrase.en : phrase.fr;
+  const frontLang: 'en' | 'fr' = isEn ? 'en' : 'fr';
+
   return (
     <View style={styles.wrapper}>
       <TouchableOpacity
@@ -83,8 +85,12 @@ export const FlipCard: React.FC<FlipCardProps> = ({
         accessibilityRole="button"
         accessibilityLabel={
           isFlipped
-            ? 'Carte flash côté réponses. Touchez pour retourner la carte.'
-            : 'Carte flash côté question. Touchez pour révéler les réponses.'
+            ? isEn
+              ? 'Flashcard answer side. Tap to flip back.'
+              : 'Carte flash côté réponses. Touchez pour retourner la carte.'
+            : isEn
+              ? 'Flashcard question side. Tap to reveal translation.'
+              : 'Carte flash côté question. Touchez pour révéler la traduction.'
         }
       >
         {/* FRONT SIDE */}
@@ -113,7 +119,9 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                   ]}
                 >
                   <CheckCircle2 size={12} color="#15803D" />
-                  <Text style={[styles.statusBadgeText, { color: '#15803D' }]}>Maîtrisé</Text>
+                  <Text style={[styles.statusBadgeText, { color: '#15803D' }]}>
+                    {isEn ? 'Mastered' : 'Maîtrisé'}
+                  </Text>
                 </View>
               )}
               {isReview && !isMastered && (
@@ -124,7 +132,9 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                   ]}
                 >
                   <RotateCcw size={12} color="#DC2626" />
-                  <Text style={[styles.statusBadgeText, { color: '#DC2626' }]}>À réviser</Text>
+                  <Text style={[styles.statusBadgeText, { color: '#DC2626' }]}>
+                    {isEn ? 'To review' : 'À réviser'}
+                  </Text>
                 </View>
               )}
             </View>
@@ -132,21 +142,25 @@ export const FlipCard: React.FC<FlipCardProps> = ({
             <TouchableOpacity
               onPress={(e) => {
                 e?.stopPropagation?.();
-                playAudio(phrase.fr, 'fr');
+                playAudio(frontText, frontLang);
               }}
               style={[styles.audioPill, { backgroundColor: themeColors.primaryLight }]}
               activeOpacity={0.7}
               accessibilityRole="button"
-              accessibilityLabel="Écouter la prononciation en français"
+              accessibilityLabel={
+                isEn ? 'Listen to English pronunciation' : 'Écouter la prononciation en français'
+              }
             >
               <Volume2 size={16} color={themeColors.primary} />
-              <Text style={[styles.audioPillText, { color: themeColors.primary }]}>Écouter</Text>
+              <Text style={[styles.audioPillText, { color: themeColors.primary }]}>
+                {isEn ? 'Listen' : 'Écouter'}
+              </Text>
             </TouchableOpacity>
           </View>
 
           <View style={styles.centerContent}>
             <Text style={[styles.promptLabel, { color: themeColors.textMuted }]}>
-              COMMENT DIT-ON EN ANGLAIS & DARI ?
+              {isEn ? 'HOW DO YOU SAY IN DARI?' : 'COMMENT DIT-ON EN DARI ?'}
             </Text>
             <Text
               style={[
@@ -158,14 +172,14 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                 },
               ]}
             >
-              {phrase.fr}
+              {frontText}
             </Text>
           </View>
 
           <View style={styles.footerHint}>
             <RotateCw size={15} color={themeColors.textMuted} />
             <Text style={[styles.hintText, { color: themeColors.textMuted }]}>
-              Touchez pour révéler les réponses
+              {isEn ? 'Tap to reveal Dari translation' : 'Touchez pour révéler la traduction'}
             </Text>
           </View>
         </Animated.View>
@@ -196,7 +210,9 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                   ]}
                 >
                   <CheckCircle2 size={12} color="#15803D" />
-                  <Text style={[styles.statusBadgeText, { color: '#15803D' }]}>Maîtrisé</Text>
+                  <Text style={[styles.statusBadgeText, { color: '#15803D' }]}>
+                    {isEn ? 'Mastered' : 'Maîtrisé'}
+                  </Text>
                 </View>
               )}
               {isReview && !isMastered && (
@@ -207,14 +223,18 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                   ]}
                 >
                   <RotateCcw size={12} color="#DC2626" />
-                  <Text style={[styles.statusBadgeText, { color: '#DC2626' }]}>À réviser</Text>
+                  <Text style={[styles.statusBadgeText, { color: '#DC2626' }]}>
+                    {isEn ? 'To review' : 'À réviser'}
+                  </Text>
                 </View>
               )}
             </View>
 
             <View style={[styles.revealedBadge, { backgroundColor: themeColors.accentLight }]}>
               <Sparkles size={14} color={themeColors.accent} />
-              <Text style={[styles.revealedText, { color: themeColors.accent }]}>Traductions</Text>
+              <Text style={[styles.revealedText, { color: themeColors.accent }]}>
+                {isEn ? 'Translation' : 'Traduction'}
+              </Text>
             </View>
           </View>
 
@@ -224,37 +244,6 @@ export const FlipCard: React.FC<FlipCardProps> = ({
             showsVerticalScrollIndicator={false}
             nestedScrollEnabled
           >
-            {/* English */}
-            <View style={[styles.backRow, { borderLeftColor: themeColors.enAccent }]}>
-              <View style={styles.backLangTitleRow}>
-                <Text style={[styles.langSub, { color: themeColors.enAccent }]}>ENGLISH</Text>
-                <TouchableOpacity
-                  onPress={(e) => {
-                    e?.stopPropagation?.();
-                    playAudio(phrase.en, 'en');
-                  }}
-                  style={styles.inlineAudioBtn}
-                  activeOpacity={0.7}
-                  accessibilityRole="button"
-                  accessibilityLabel="Écouter en anglais"
-                >
-                  <Volume2 size={16} color={themeColors.enAccent} />
-                </TouchableOpacity>
-              </View>
-              <Text
-                style={[
-                  styles.backEnglish,
-                  {
-                    color: themeColors.textPrimary,
-                    fontSize: 16 + fontSizeDelta,
-                    lineHeight: 22 + fontSizeDelta,
-                  },
-                ]}
-              >
-                {phrase.en}
-              </Text>
-            </View>
-
             {/* Dari */}
             <View
               style={[
@@ -274,7 +263,7 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                   style={styles.inlineAudioBtn}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel="Écouter en dari"
+                  accessibilityLabel={isEn ? 'Listen in Dari' : 'Écouter en dari'}
                 >
                   <Volume2 size={16} color={themeColors.dariAccent} />
                 </TouchableOpacity>
@@ -285,8 +274,8 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                   styles.backDariScript,
                   {
                     color: themeColors.textPrimary,
-                    fontSize: 20 + fontSizeDelta,
-                    lineHeight: 32 + fontSizeDelta,
+                    fontSize: 22 + fontSizeDelta,
+                    lineHeight: 34 + fontSizeDelta,
                   },
                 ]}
               >
@@ -307,8 +296,8 @@ export const FlipCard: React.FC<FlipCardProps> = ({
               )}
             </View>
 
-            {/* Note */}
-            {phrase.literalOrNote && (
+            {/* Note (French note shown only when learning French) */}
+            {!isEn && phrase.literalOrNote && (
               <View
                 style={[
                   styles.noteBox,
@@ -337,7 +326,7 @@ export const FlipCard: React.FC<FlipCardProps> = ({
           <View style={styles.footerHint}>
             <RotateCw size={15} color={themeColors.textMuted} />
             <Text style={[styles.hintText, { color: themeColors.textMuted }]}>
-              Touchez pour retourner la carte
+              {isEn ? 'Tap to flip card back' : 'Touchez pour retourner la carte'}
             </Text>
           </View>
         </Animated.View>
@@ -355,7 +344,9 @@ export const FlipCard: React.FC<FlipCardProps> = ({
           ]}
         >
           <RotateCcw size={17} color="#DC2626" />
-          <Text style={[styles.actionBtnText, { color: '#DC2626' }]}>À revoir</Text>
+          <Text style={[styles.actionBtnText, { color: '#DC2626' }]}>
+            {isEn ? 'Review' : 'À revoir'}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -368,7 +359,9 @@ export const FlipCard: React.FC<FlipCardProps> = ({
           ]}
         >
           <CheckCircle2 size={17} color="#16A34A" />
-          <Text style={[styles.actionBtnText, { color: '#16A34A' }]}>Je connais !</Text>
+          <Text style={[styles.actionBtnText, { color: '#16A34A' }]}>
+            {isEn ? 'Got it!' : 'Je connais !'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

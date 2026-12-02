@@ -40,7 +40,6 @@ export const GrammarCard: React.FC<GrammarCardProps> = ({
   const levelColor = getLevelColor(lesson.level);
   const isEn = language === 'en';
   const primaryTitle = isEn ? lesson.titleEn : lesson.titleFr;
-  const secondaryTitle = isEn ? lesson.titleFr : lesson.titleEn;
   const summaryText =
     isEn && 'summaryEn' in lesson && lesson.summaryEn
       ? lesson.summaryEn
@@ -63,7 +62,7 @@ export const GrammarCard: React.FC<GrammarCardProps> = ({
         <View style={styles.badgeGroup}>
           <View style={[styles.unitBadge, { backgroundColor: themeColors.primaryLight }]}>
             <Text style={[styles.unitText, { color: themeColors.primary }]}>
-              UNITÉ {lesson.unitNumber}
+              {isEn ? `UNIT ${lesson.unitNumber}` : `UNITÉ ${lesson.unitNumber}`}
             </Text>
           </View>
           <View style={[styles.levelBadge, { backgroundColor: `${levelColor}18` }]}>
@@ -76,14 +75,20 @@ export const GrammarCard: React.FC<GrammarCardProps> = ({
           <View style={[styles.completedPill, { backgroundColor: '#DCFCE7' }]}>
             <CircleCheck size={13} color="#16A34A" />
             <Text style={styles.completedText}>
-              {scoreInfo ? `${scoreInfo.score}/${scoreInfo.total}` : 'Maîtrisé'}
+              {scoreInfo
+                ? `${scoreInfo.score}/${scoreInfo.total}`
+                : isEn
+                  ? 'Mastered'
+                  : 'Maîtrisé'}
             </Text>
           </View>
         ) : (
           <View style={[styles.exerciseCountPill, { backgroundColor: themeColors.surfaceSubtle }]}>
             <Layers size={12} color={themeColors.textMuted} />
             <Text style={[styles.exerciseCountText, { color: themeColors.textMuted }]}>
-              {lesson.exercises.length} exercices
+              {isEn
+                ? `${lesson.exercises.length} exercises`
+                : `${lesson.exercises.length} exercices`}
             </Text>
           </View>
         )}
@@ -92,9 +97,6 @@ export const GrammarCard: React.FC<GrammarCardProps> = ({
       {/* Lesson Title */}
       <Text style={[styles.titleFr, { color: themeColors.textPrimary }]}>
         {primaryTitle}
-      </Text>
-      <Text style={[styles.titleEn, { color: themeColors.textSecondary }]}>
-        {secondaryTitle}
       </Text>
 
       {/* Dari Title if available */}

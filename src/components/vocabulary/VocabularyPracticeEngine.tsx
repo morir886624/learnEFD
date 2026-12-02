@@ -40,7 +40,7 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
     return (
       <View style={[styles.emptyCard, { backgroundColor: themeColors.surface }]}>
         <Text style={[styles.emptyText, { color: themeColors.textSecondary }]}>
-          Aucun exercice disponible pour ce filtre.
+          No exercises available for this filter.
         </Text>
       </View>
     );
@@ -51,14 +51,28 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
   const getTypeBadgeLabel = (type: VocabularyExercise['type']) => {
     switch (type) {
       case 'preposition-snap':
-        return 'PRÉPOSITION EXACTE';
+        return 'EXACT PREPOSITION';
       case 'irregular-form':
-        return 'VERBE IRRÉGULIER (V1•V2•V3)';
+        return 'IRREGULAR VERB (V1•V2•V3)';
       case 'pair-discrimination':
-        return 'DISTINCTION DE NUANCE';
+        return 'NUANCE & USAGE';
       case 'context-match':
       default:
-        return 'SENS EN CONTEXTE';
+        return 'MEANING IN CONTEXT';
+    }
+  };
+
+  const getEnglishPrompt = (type: VocabularyExercise['type']) => {
+    switch (type) {
+      case 'preposition-snap':
+        return 'Choose the correct preposition or verb form to complete the sentence:';
+      case 'irregular-form':
+        return 'Choose the correct irregular verb form (V1, V2, or V3):';
+      case 'pair-discrimination':
+        return 'Choose the word that fits the exact nuance in context:';
+      case 'context-match':
+      default:
+        return 'Choose the expression that matches the Dari meaning below:';
     }
   };
 
@@ -143,7 +157,7 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
           <Award size={36} color={accentColor} />
         </View>
         <Text style={[styles.resultTitle, { color: themeColors.textPrimary }]}>
-          Session Terminée !
+          Session Complete!
         </Text>
         <Text style={[styles.resultSubtitle, { color: themeColors.textSecondary }]}>
           {deckTitle}
@@ -153,8 +167,8 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
         </Text>
         <Text style={[styles.resultFeedback, { color: themeColors.textSecondary }]}>
           {ratio >= 80
-            ? 'Excellent ! Vous maîtrisez les nuances lexicales de Murphy & Azar.'
-            : 'Continuez à pratiquer avec les cartes mémo pour consolider ces expressions.'}
+            ? 'Excellent! You have mastered the lexical nuances of Murphy & Azar.'
+            : 'Keep practicing with flashcards to reinforce these expressions.'}
         </Text>
 
         <TouchableOpacity
@@ -163,7 +177,7 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
           style={[styles.restartBtn, { backgroundColor: accentColor }]}
         >
           <RotateCcw size={16} color="#FFFFFF" />
-          <Text style={styles.restartBtnText}>Recommencer la série</Text>
+          <Text style={styles.restartBtnText}>Restart series</Text>
         </TouchableOpacity>
       </View>
     );
@@ -191,9 +205,9 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
         </Text>
       </View>
 
-      {/*Prompts in FR and Dari */}
+      {/* Prompts in English and Dari */}
       <Text style={[styles.promptFr, { color: themeColors.textPrimary }]}>
-        {currentExercise.promptFr}
+        {getEnglishPrompt(currentExercise.type)}
       </Text>
       <Text style={[styles.promptDari, { color: themeColors.textMuted }]}>
         {currentExercise.promptDari}
@@ -220,12 +234,6 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
             <Volume2 size={18} color={accentColor} />
           </TouchableOpacity>
         </View>
-
-        {currentExercise.targetMeaningFr ? (
-          <Text style={[styles.targetHint, { color: accentColor }]}>
-            💡 Sens visé : {currentExercise.targetMeaningFr}
-          </Text>
-        ) : null}
       </View>
 
       {/* Options Grid */}
@@ -307,20 +315,17 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
               ]}
             >
               {isCorrect
-                ? 'Exact ! Bonne réponse'
-                : `Réponse attendue : "${currentExercise.correctAnswer}"`}
+                ? 'Correct! Great answer'
+                : `Expected answer: "${currentExercise.correctAnswer}"`}
             </Text>
           </View>
-          <Text style={[styles.explanationFr, { color: themeColors.textPrimary }]}>
-            {currentExercise.explanationFr}
-          </Text>
-          <Text style={[styles.explanationDari, { color: themeColors.textSecondary }]}>
+          <Text style={[styles.explanationDari, { color: themeColors.textPrimary }]}>
             {currentExercise.explanationDari}
           </Text>
           <View style={styles.sourceRefRow}>
             <BookOpen size={11} color={themeColors.textMuted} />
             <Text style={[styles.sourceRefText, { color: themeColors.textMuted }]}>
-              Référence : {currentExercise.sourceRef}
+              Reference: {currentExercise.sourceRef}
             </Text>
           </View>
         </View>
@@ -339,7 +344,7 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
             },
           ]}
         >
-          <Text style={styles.primaryBtnText}>Vérifier la réponse</Text>
+          <Text style={styles.primaryBtnText}>Check Answer</Text>
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
@@ -349,8 +354,8 @@ export const VocabularyPracticeEngine: React.FC<VocabularyPracticeEngineProps> =
         >
           <Text style={styles.primaryBtnText}>
             {currentIndex + 1 < exercises.length
-              ? 'Question suivante'
-              : 'Voir mon score final'}
+              ? 'Next Question'
+              : 'See Final Score'}
           </Text>
           <ArrowRight size={17} color="#FFFFFF" />
         </TouchableOpacity>

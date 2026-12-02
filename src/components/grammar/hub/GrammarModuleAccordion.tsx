@@ -35,7 +35,7 @@ export const GrammarModuleAccordion: React.FC<GrammarModuleAccordionProps> = ({
   const isEn = language === 'en';
 
   const primaryTitle = isEn && 'titleEn' in module ? module.titleEn : module.titleFr;
-  const secondaryTitle = isEn ? module.titleFr : module.titleEn;
+  const descriptionText = isEn ? module.descriptionDari : module.descriptionFr;
 
   const handleToggle = () => {
     try {
@@ -102,19 +102,21 @@ export const GrammarModuleAccordion: React.FC<GrammarModuleAccordionProps> = ({
           >
             {primaryTitle}
           </Text>
-          <Text
-            style={[styles.moduleTitleSecondary, { color: themeColors.textSecondary }]}
-          >
-            {secondaryTitle} {module.titleDari ? `• ${module.titleDari}` : ''}
-          </Text>
+          {module.titleDari ? (
+            <Text
+              style={[styles.moduleTitleSecondary, { color: themeColors.textSecondary }]}
+            >
+              {module.titleDari}
+            </Text>
+          ) : null}
 
           {/* DESCRIPTION */}
-          {module.descriptionFr ? (
+          {descriptionText ? (
             <Text
               style={[styles.moduleDescription, { color: themeColors.textMuted }]}
               numberOfLines={isExpanded ? undefined : 2}
             >
-              {module.descriptionFr}
+              {descriptionText}
             </Text>
           ) : null}
         </View>
