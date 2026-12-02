@@ -27,6 +27,8 @@ interface GrammarPracticeEngineProps {
   lessonId: string;
   lessonTitle: string;
   exercises: GrammarExercise[];
+  nextLessonLabel?: string;
+  onNextLesson?: () => void;
   onComplete?: () => void;
 }
 
@@ -34,9 +36,11 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
   lessonId,
   lessonTitle,
   exercises,
+  nextLessonLabel,
+  onNextLesson,
   onComplete,
 }) => {
-  const { themeColors, recordGrammarScore } = useApp();
+  const { themeColors, isDark, recordGrammarScore } = useApp();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -246,14 +250,61 @@ export const GrammarPracticeEngine: React.FC<GrammarPracticeEngineProps> = ({
               : 'Keep practicing to build strong automatic grammar reflexes.'}
           </Text>
 
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={handleRestart}
-            style={[styles.actionButton, { backgroundColor: themeColors.primary }]}
-          >
-            <RotateCcw size={18} color="#FFFFFF" />
-            <Text style={styles.actionButtonText}>Restart Practice</Text>
-          </TouchableOpacity>
+          <View style={styles.finishedActionsRow}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleRestart}
+              style={[
+                styles.actionButton,
+                onNextLesson
+                  ? {
+                      backgroundColor: themeColors.surfaceSubtle,
+                      borderWidth: 1.5,
+                      borderColor: themeColors.primary,
+                    }
+                  : {
+                      backgroundColor: themeColors.primary,
+                    },
+              ]}
+            >
+              <RotateCcw
+                size={18}
+                color={
+                  onNextLesson
+                    ? isDark
+                      ? themeColors.textPrimary
+                      : themeColors.primary
+                    : '#FFFFFF'
+                }
+              />
+              <Text
+                style={[
+                  styles.actionButtonText,
+                  onNextLesson && {
+                    color: isDark ? themeColors.textPrimary : themeColors.primary,
+                  },
+                ]}
+              >
+                Restart Practice
+              </Text>
+            </TouchableOpacity>
+
+            {onNextLesson && (
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={onNextLesson}
+                style={[
+                  styles.actionButton,
+                  { backgroundColor: themeColors.primary },
+                ]}
+              >
+                <Text style={styles.actionButtonText}>
+                  {nextLessonLabel || 'Next Lesson'}
+                </Text>
+                <ArrowRight size={18} color="#FFFFFF" />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
     );
@@ -889,6 +940,7 @@ const styles = StyleSheet.create({
   finishedContainer: {
     alignItems: 'center',
     paddingVertical: 16,
+    width: '100%',
   },
   finishedIconCircle: {
     width: 80,
@@ -934,18 +986,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginBottom: 20,
   },
+  finishedActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    width: '100%',
+  },
   actionButton: {
+    flex: 1,
+    minWidth: 240,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 14,
   },
   actionButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 14.5,
     fontWeight: '800',
   },
 });

@@ -132,6 +132,16 @@ export default function GrammarLessonScreen() {
     await markGrammarLessonComplete(lesson.id);
   };
 
+  const handleNextLesson = () => {
+    if (!nextLesson) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {
+      // Ignore
+    }
+    router.replace(`/grammar/${nextLesson.id}`);
+  };
+
   const formulaNotesEn = lesson.formula?.notesEn || lesson.formula?.notes;
 
   return (
@@ -288,6 +298,7 @@ export default function GrammarLessonScreen() {
 
       {/* BODY CONTENT */}
       <ScrollView
+        key={lesson.id}
         contentContainerStyle={[
           styles.scrollContent,
           { maxWidth: contentMaxWidth, alignSelf: 'center', width: '100%' },
@@ -639,6 +650,10 @@ export default function GrammarLessonScreen() {
               lessonId={lesson.id}
               lessonTitle={lesson.titleEn}
               exercises={lesson.exercises}
+              nextLessonLabel={
+                nextLesson ? `Next Lesson • Unit ${nextLesson.unitNumber}` : undefined
+              }
+              onNextLesson={nextLesson ? handleNextLesson : undefined}
               onComplete={() => {
                 // Done callback
               }}

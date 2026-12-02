@@ -243,6 +243,16 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
     setIsFinished(false);
   };
 
+  const handleNextLesson = () => {
+    if (!nextLesson) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {
+      // Ignore
+    }
+    router.replace(`/grammar/${nextLesson.id}`);
+  };
+
   const activeTimelinePoint =
     lesson.timeline?.points.find((p) => p.id === selectedTimelineId) ||
     lesson.timeline?.points[0];
@@ -1235,14 +1245,63 @@ export const FrenchLessonView: React.FC<FrenchLessonViewProps> = ({ lesson }) =>
                   </Text>
                 </View>
 
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  onPress={handleRestartQuiz}
-                  style={[styles.practiceCtaButton, { backgroundColor: themeColors.primary, width: '100%' }]}
-                >
-                  <RotateCcw size={18} color="#FFFFFF" />
-                  <Text style={styles.practiceCtaText}>Recommencer l’entraînement</Text>
-                </TouchableOpacity>
+                <View style={styles.finishedActionsRow}>
+                  <TouchableOpacity
+                    activeOpacity={0.85}
+                    onPress={handleRestartQuiz}
+                    style={[
+                      styles.finishedActionBtn,
+                      nextLesson
+                        ? {
+                            backgroundColor: themeColors.surfaceSubtle,
+                            borderWidth: 1.5,
+                            borderColor: themeColors.primary,
+                          }
+                        : {
+                            backgroundColor: themeColors.primary,
+                          },
+                    ]}
+                  >
+                    <RotateCcw
+                      size={18}
+                      color={
+                        nextLesson
+                          ? isDark
+                            ? themeColors.textPrimary
+                            : themeColors.primary
+                          : '#FFFFFF'
+                      }
+                    />
+                    <Text
+                      style={[
+                        styles.practiceCtaText,
+                        nextLesson && {
+                          color: isDark
+                            ? themeColors.textPrimary
+                            : themeColors.primary,
+                        },
+                      ]}
+                    >
+                      Recommencer l’entraînement
+                    </Text>
+                  </TouchableOpacity>
+
+                  {nextLesson && (
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      onPress={handleNextLesson}
+                      style={[
+                        styles.finishedActionBtn,
+                        { backgroundColor: themeColors.primary },
+                      ]}
+                    >
+                      <Text style={styles.practiceCtaText}>
+                        Leçon suivante • Unité {nextLesson.unitNumber}
+                      </Text>
+                      <ArrowRight size={18} color="#FFFFFF" />
+                    </TouchableOpacity>
+                  )}
+                </View>
               </View>
             ) : currentExercise ? (
               <View
@@ -2348,6 +2407,24 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 14,
     marginTop: 4,
+  },
+  finishedActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    width: '100%',
+    marginTop: 4,
+  },
+  finishedActionBtn: {
+    flex: 1,
+    minWidth: 240,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: 14,
   },
   practiceCtaText: {
     color: '#FFFFFF',
