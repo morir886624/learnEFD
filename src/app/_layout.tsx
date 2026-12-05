@@ -1,5 +1,6 @@
-import React from 'react';
-import { Tabs } from 'expo-router';
+import React, { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Tabs, router, usePathname, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Home, BookOpen, Bookmark, Settings as SettingsIcon, GraduationCap } from 'lucide-react-native';
@@ -7,10 +8,23 @@ import { AppProvider, useApp } from '../context/AppContext';
 import { CustomTabBar } from '../components/common/CustomTabBar';
 
 function TabLayout() {
-  const { themeColors, isDark, isEn } = useApp();
+  const { themeColors, isDark, isEn, isLoading, hasCompletedOnboarding } = useApp();
+  const pathname = usePathname();
+  const rootNavigationState = useRootNavigationState();
+  const isNavReady = Boolean(rootNavigationState?.key);
+
+  useEffect(() => {
+    if (isLoading || !isNavReady) return;
+    if (!hasCompletedOnboarding && pathname !== '/onboarding') {
+      router.replace('/onboarding');
+    }
+  }, [isLoading, isNavReady, hasCompletedOnboarding, pathname]);
+
+  const shouldMaskContent =
+    isLoading || (!hasCompletedOnboarding && pathname !== '/onboarding');
 
   return (
-    <>
+    <View style={[styles.container, { backgroundColor: themeColors.background }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <Tabs
         backBehavior="history"
@@ -61,10 +75,30 @@ function TabLayout() {
         <Tabs.Screen name="grammar/[id]" />
         <Tabs.Screen name="vocabulary/index" />
         <Tabs.Screen name="reader/index" />
+        <Tabs.Screen name="onboarding/index" />
       </Tabs>
-    </>
+      {shouldMaskContent && (
+        <View
+          pointerEvents="auto"
+          style={[
+            StyleSheet.absoluteFill,
+            styles.mask,
+            { backgroundColor: themeColors.background },
+          ]}
+        />
+      )}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  mask: {
+    zIndex: 999,
+  },
+});
 
 export default function RootLayout() {
   return (

@@ -79,7 +79,8 @@ export default function SettingsScreen() {
     } catch {
       // Ignore
     }
-    await setTargetLanguage(lang);
+    await setTargetLanguage(lang, { restartOnboarding: true });
+    router.replace('/onboarding');
   };
 
   const handleSelectTheme = async (mode: ThemeMode) => {

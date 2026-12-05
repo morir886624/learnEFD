@@ -19,6 +19,8 @@ interface AppContextValue {
   fontSizeDelta: number;
   isDark: boolean;
   isLoading: boolean;
+  hasCompletedOnboarding: boolean;
+  onboardingSession: number;
   toggleFavorite: (phraseId: string) => Promise<void>;
   markPhrase: (phraseId: string, mastered: boolean) => Promise<void>;
   recordQuizScore: (score: number) => Promise<void>;
@@ -27,7 +29,11 @@ interface AppContextValue {
   markVocabularyWord: (wordId: string, mastered: boolean) => Promise<void>;
   recordVocabularyDeckScore: (deckId: string, score: number, total: number) => Promise<void>;
   updateSettings: (partial: Partial<AppSettings>) => Promise<void>;
-  setTargetLanguage: (lang: TargetLanguage) => Promise<void>;
+  setTargetLanguage: (
+    lang: TargetLanguage,
+    options?: { restartOnboarding?: boolean }
+  ) => Promise<void>;
+  completeOnboarding: () => Promise<void>;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setFontSizeDelta: (delta: number) => Promise<void>;
 }
@@ -42,6 +48,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     darkMode: false,
     themeMode: 'book',
     fontSizeDelta: 0,
+    hasCompletedOnboarding: false,
   });
   const [stats, setStats] = useState<UserStats>({
     streakDays: 1,
@@ -63,6 +70,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     deckScores: {},
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [onboardingSession, setOnboardingSession] = useState(0);
 
   useEffect(() => {
     async function loadInitialData() {
@@ -132,8 +140,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setSettings(updated);
   };
 
-  const setTargetLanguage = async (lang: TargetLanguage) => {
-    await updateSettings({ targetLanguage: lang });
+  const setTargetLanguage = async (
+    lang: TargetLanguage,
+    options?: { restartOnboarding?: boolean }
+  ) => {
+    if (options?.restartOnboarding) {
+      await updateSettings({
+        targetLanguage: lang,
+        hasCompletedOnboarding: false,
+      });
+      setOnboardingSession((prev) => prev + 1);
+    } else {
+      await updateSettings({ targetLanguage: lang });
+    }
+  };
+
+  const completeOnboarding = async () => {
+    await updateSettings({ hasCompletedOnboarding: true });
   };
 
   const setThemeMode = async (mode: ThemeMode) => {
@@ -150,6 +173,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const themeColors: ThemeColors = colors[themeMode] || colors.book;
   const isDark = themeMode === 'dark';
   const fontSizeDelta = settings.fontSizeDelta ?? 0;
+  const hasCompletedOnboarding = Boolean(settings.hasCompletedOnboarding);
 
   return (
     <AppContext.Provider
@@ -164,6 +188,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         fontSizeDelta,
         isDark,
         isLoading,
+        hasCompletedOnboarding,
+        onboardingSession,
         toggleFavorite,
         markPhrase,
         recordQuizScore,
@@ -175,6 +201,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         recordVocabularyDeckScore,
         updateSettings,
         setTargetLanguage,
+        completeOnboarding,
         setThemeMode,
         setFontSizeDelta,
       }}

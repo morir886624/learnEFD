@@ -33,6 +33,7 @@ export interface AppSettings {
   darkMode: boolean;
   themeMode: ThemeMode;
   fontSizeDelta: number;
+  hasCompletedOnboarding: boolean;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -42,6 +43,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   darkMode: false,
   themeMode: 'book',
   fontSizeDelta: 0,
+  hasCompletedOnboarding: false,
 };
 
 const DEFAULT_STATS: UserStats = {
@@ -141,6 +143,7 @@ export const StorageService = {
         themeMode,
         darkMode: themeMode === 'dark',
         fontSizeDelta: typeof parsed.fontSizeDelta === 'number' ? parsed.fontSizeDelta : 0,
+        hasCompletedOnboarding: Boolean(parsed.hasCompletedOnboarding),
       };
     } catch {
       return DEFAULT_SETTINGS;

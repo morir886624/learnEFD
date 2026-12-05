@@ -41,7 +41,11 @@ export function CustomTabBar({ state, descriptors, emitter, navigateToTab, inset
   const bottomInset = Math.max(insets?.bottom ?? 0, safeInsets.bottom, 10);
 
   const currentRoute = state.routes[state.index];
-  if (currentRoute?.name === 'reader/index' || currentRoute?.name === 'grammar/[id]') {
+  if (
+    currentRoute?.name === 'reader/index' ||
+    currentRoute?.name === 'grammar/[id]' ||
+    currentRoute?.name === 'onboarding/index'
+  ) {
     return null;
   }
 
