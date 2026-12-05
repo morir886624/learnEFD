@@ -49,6 +49,8 @@ export default function OnboardingScreen() {
     themeColors,
     isDark,
     isEn,
+    targetLanguage,
+    setTargetLanguage,
     stats,
     favorites,
     grammarProgress,
@@ -291,12 +293,35 @@ export default function OnboardingScreen() {
     goToStep(currentStep - 1);
   };
 
+  const handleSelectOnboardingLang = async (lang: 'en' | 'fr') => {
+    if (lang === targetLanguage) return;
+    try {
+      Haptics.selectionAsync();
+    } catch {
+      // Ignore
+    }
+    await setTargetLanguage(lang);
+  };
+
+  const handleSkipOnboarding = async () => {
+    if (isSubmitting) return;
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {
+      // Ignore
+    }
+    setIsSubmitting(true);
+    try {
+      await completeOnboarding();
+      router.replace('/');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const activeSlide = slides[currentStep] ?? slides[0];
   const highlightColor = isDark ? '#818CF8' : themeColors.primary;
   const highlightShadow = isDark ? 'rgba(129, 140, 248, 0.35)' : `${themeColors.primary}2E`;
-  const langAccent = isEn ? themeColors.enAccent : themeColors.frAccent;
-  const langBg = isEn ? themeColors.enLight : themeColors.frLight;
-  const langPillText = isDark ? '#E2E8F0' : langAccent;
 
   return (
     <View style={[styles.root, { backgroundColor: themeColors.background }]}>
@@ -355,20 +380,43 @@ export default function OnboardingScreen() {
             })}
           </View>
 
-          {/* Active Language Pill */}
+          {/* Interactive 1-Tap Language Switcher (EN / FR) */}
           <View
             style={[
-              styles.langBadge,
+              styles.langSwitchGroup,
               {
-                backgroundColor: langBg,
-                borderColor: `${langAccent}40`,
+                backgroundColor: themeColors.surface,
+                borderColor: themeColors.cardBorder,
               },
             ]}
           >
-            <Text style={styles.langFlag}>{isEn ? '🇬🇧' : '🇫🇷'}</Text>
-            <Text style={[styles.langCode, { color: langPillText }]}>
-              {isEn ? 'EN' : 'FR'}
-            </Text>
+            {(['en', 'fr'] as const).map((lang) => {
+              const selected = targetLanguage === lang;
+              return (
+                <TouchableOpacity
+                  key={lang}
+                  activeOpacity={0.8}
+                  onPress={() => handleSelectOnboardingLang(lang)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  accessibilityLabel={lang === 'en' ? 'Learn English' : 'Apprendre le français'}
+                  style={[
+                    styles.langSwitchChip,
+                    selected && { backgroundColor: themeColors.primary },
+                  ]}
+                >
+                  <Text style={styles.langFlag}>{lang === 'en' ? '🇬🇧' : '🇫🇷'}</Text>
+                  <Text
+                    style={[
+                      styles.langCode,
+                      { color: selected ? '#FFFFFF' : themeColors.textSecondary },
+                    ]}
+                  >
+                    {lang.toUpperCase()}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </View>
@@ -505,6 +553,21 @@ export default function OnboardingScreen() {
             <ArrowRight size={18} color="#FFFFFF" />
           )}
         </TouchableOpacity>
+
+        {!activeSlide.isFinal ? (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleSkipOnboarding}
+            hitSlop={8}
+            style={styles.skipButton}
+          >
+            <Text style={[styles.skipText, { color: themeColors.textMuted }]}>
+              {isEn ? 'Skip intro' : "Passer l'introduction"}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.skipSpacer} />
+        )}
       </View>
     </View>
   );
@@ -549,22 +612,29 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 4,
   },
-  langBadge: {
+  langSwitchGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    padding: 3,
     borderRadius: 999,
     borderWidth: 1,
+    gap: 2,
+  },
+  langSwitchChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
   langFlag: {
-    fontSize: 13,
+    fontSize: 12,
   },
   langCode: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.4,
+    letterSpacing: 0.3,
   },
   pager: {
     flex: 1,
@@ -652,5 +722,17 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     fontWeight: '800',
     letterSpacing: 0.2,
+  },
+  skipButton: {
+    marginTop: 10,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
+  },
+  skipText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  skipSpacer: {
+    height: 26,
   },
 });

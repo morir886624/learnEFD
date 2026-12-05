@@ -1,21 +1,106 @@
-import React, { useMemo, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { RotateCcw, ChevronLeft, ChevronRight, CheckCircle } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+  CheckCircle,
+  Shuffle,
+} from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../../context/AppContext';
 import { PHRASES } from '../../data/phrases';
-import { Level } from '../../types/phrase';
+import { Level, Phrase } from '../../types/phrase';
 import { FlipCard } from '../phrases/FlipCard';
 
-export const PhrasesFlashcardsView: React.FC = () => {
-  const { themeColors, markPhrase, isEn } = useApp();
+export type FlashcardStudyFilter = 'all' | 'unlearned' | 'review';
+
+interface PhrasesFlashcardsViewProps {
+  initialFilter?: FlashcardStudyFilter;
+}
+
+function buildDeck(
+  level: Level | 'ALL',
+  filter: FlashcardStudyFilter,
+  masteredIds: string[],
+  reviewIds: string[],
+  shuffled: boolean
+): Phrase[] {
+  const list = PHRASES.filter((p) => {
+    if (level !== 'ALL' && p.level !== level) return false;
+    if (filter === 'unlearned') return !masteredIds.includes(p.id);
+    if (filter === 'review') return reviewIds.includes(p.id);
+    return true;
+  });
+
+  if (!shuffled) return list;
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export const PhrasesFlashcardsView: React.FC<PhrasesFlashcardsViewProps> = ({
+  initialFilter = 'all',
+}) => {
+  const { themeColors, isDark, stats, markPhrase, isEn } = useApp();
 
   const [selectedLevel, setSelectedLevel] = useState<Level | 'ALL'>('ALL');
+  const [studyFilter, setStudyFilter] = useState<FlashcardStudyFilter>(initialFilter);
+  const [isShuffled, setIsShuffled] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [deck, setDeck] = useState<Phrase[]>(() =>
+    buildDeck(
+      'ALL',
+      initialFilter,
+      stats.masteredPhraseIds,
+      stats.reviewPhraseIds,
+      false
+    )
+  );
 
-  const deck = useMemo(() => {
-    return PHRASES.filter((p) => selectedLevel === 'ALL' || p.level === selectedLevel);
-  }, [selectedLevel]);
+  const [prevInitialFilter, setPrevInitialFilter] = useState(initialFilter);
+  if (initialFilter !== prevInitialFilter) {
+    setPrevInitialFilter(initialFilter);
+    setStudyFilter(initialFilter);
+    setCurrentIndex(0);
+    setDeck(
+      buildDeck(
+        selectedLevel,
+        initialFilter,
+        stats.masteredPhraseIds,
+        stats.reviewPhraseIds,
+        isShuffled
+      )
+    );
+  }
+
+  const applyConfiguration = (
+    nextLevel: Level | 'ALL',
+    nextFilter: FlashcardStudyFilter,
+    nextShuffled: boolean
+  ) => {
+    try {
+      Haptics.selectionAsync();
+    } catch {
+      // Ignore
+    }
+    setSelectedLevel(nextLevel);
+    setStudyFilter(nextFilter);
+    setIsShuffled(nextShuffled);
+    setCurrentIndex(0);
+    setDeck(
+      buildDeck(
+        nextLevel,
+        nextFilter,
+        stats.masteredPhraseIds,
+        stats.reviewPhraseIds,
+        nextShuffled
+      )
+    );
+  };
 
   const currentPhrase = deck[currentIndex];
 
@@ -57,46 +142,139 @@ export const PhrasesFlashcardsView: React.FC = () => {
 
   const restartDeck = () => {
     setCurrentIndex(0);
+    setDeck(
+      buildDeck(
+        selectedLevel,
+        studyFilter,
+        stats.masteredPhraseIds,
+        stats.reviewPhraseIds,
+        isShuffled
+      )
+    );
   };
 
   const isCompleted = deck.length > 0 && currentIndex >= deck.length;
 
+  const studyFilters: { id: FlashcardStudyFilter; label: string }[] = [
+    { id: 'all', label: isEn ? 'All Cards' : 'Toutes' },
+    { id: 'unlearned', label: isEn ? 'Unlearned' : 'Non apprises' },
+    {
+      id: 'review',
+      label: isEn
+        ? `To Review (${stats.reviewPhraseIds.length})`
+        : `À revoir (${stats.reviewPhraseIds.length})`,
+    },
+  ];
+
   return (
     <View style={styles.container}>
-      {/* LEVEL CHIPS */}
-      <View style={styles.filterRow}>
-        {(['ALL', 'A1', 'A2', 'B1', 'B2'] as const).map((lvl) => {
-          const isSelected = selectedLevel === lvl;
-          return (
-            <TouchableOpacity
-              key={lvl}
-              activeOpacity={0.8}
-              onPress={() => {
-                setSelectedLevel(lvl);
-                setCurrentIndex(0);
-              }}
-              style={[
-                styles.levelChip,
-                {
-                  backgroundColor: isSelected ? themeColors.primary : themeColors.surface,
-                  borderColor: isSelected ? themeColors.primary : themeColors.cardBorder,
-                },
-              ]}
-            >
-              <Text
+      {/* SMART STUDY FILTER & SHUFFLE BAR */}
+      <View style={styles.studyFilterRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipsScroll}
+        >
+          {studyFilters.map((f) => {
+            const active = studyFilter === f.id;
+            return (
+              <TouchableOpacity
+                key={f.id}
+                activeOpacity={0.8}
+                onPress={() => applyConfiguration(selectedLevel, f.id, isShuffled)}
                 style={[
-                  styles.levelChipText,
+                  styles.studyChip,
                   {
-                    color: isSelected ? '#FFFFFF' : themeColors.textSecondary,
-                    fontWeight: isSelected ? '800' : '600',
+                    backgroundColor: active
+                      ? themeColors.primaryLight
+                      : themeColors.surface,
+                    borderColor: active
+                      ? themeColors.primary
+                      : themeColors.cardBorder,
                   },
                 ]}
               >
-                {lvl === 'ALL' ? (isEn ? 'All Levels' : 'Tous Niveaux') : lvl}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+                <Text
+                  style={[
+                    styles.studyChipText,
+                    {
+                      color: active
+                        ? isDark
+                          ? '#C7D2FE'
+                          : themeColors.primary
+                        : themeColors.textSecondary,
+                      fontWeight: active ? '800' : '600',
+                    },
+                  ]}
+                >
+                  {f.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={() => applyConfiguration(selectedLevel, studyFilter, !isShuffled)}
+          accessibilityRole="button"
+          accessibilityLabel={isEn ? 'Shuffle cards' : 'Mélanger les cartes'}
+          style={[
+            styles.shuffleBtn,
+            {
+              backgroundColor: isShuffled
+                ? themeColors.primary
+                : themeColors.surface,
+              borderColor: isShuffled
+                ? themeColors.primary
+                : themeColors.cardBorder,
+            },
+          ]}
+        >
+          <Shuffle
+            size={15}
+            color={isShuffled ? '#FFFFFF' : themeColors.textSecondary}
+          />
+        </TouchableOpacity>
+      </View>
+
+      {/* LEVEL CHIPS */}
+      <View style={styles.filterRow}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipsScroll}
+        >
+          {(['ALL', 'A1', 'A2', 'B1', 'B2'] as const).map((lvl) => {
+            const isSelected = selectedLevel === lvl;
+            return (
+              <TouchableOpacity
+                key={lvl}
+                activeOpacity={0.8}
+                onPress={() => applyConfiguration(lvl, studyFilter, isShuffled)}
+                style={[
+                  styles.levelChip,
+                  {
+                    backgroundColor: isSelected ? themeColors.primary : themeColors.surface,
+                    borderColor: isSelected ? themeColors.primary : themeColors.cardBorder,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.levelChipText,
+                    {
+                      color: isSelected ? '#FFFFFF' : themeColors.textSecondary,
+                      fontWeight: isSelected ? '800' : '600',
+                    },
+                  ]}
+                >
+                  {lvl === 'ALL' ? (isEn ? 'All Levels' : 'Tous Niveaux') : lvl}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
 
       {/* PROGRESS TRACKER */}
@@ -123,20 +301,56 @@ export const PhrasesFlashcardsView: React.FC = () => {
         </View>
       )}
 
-      {/* FLASHCARD OR FINISHED SCREEN */}
+      {/* FLASHCARD OR FINISHED / EMPTY SCREEN */}
       {deck.length === 0 ? (
-        <View style={[styles.completedCard, { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder }]}>
+        <View
+          style={[
+            styles.completedCard,
+            { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder },
+          ]}
+        >
+          <CheckCircle size={44} color={themeColors.accent} />
           <Text style={[styles.completedTitle, { color: themeColors.textPrimary }]}>
-            {isEn ? 'No phrases' : 'Aucune phrase'}
+            {studyFilter === 'review'
+              ? isEn
+                ? 'Review Queue Clear!'
+                : 'Aucune carte à revoir !'
+              : studyFilter === 'unlearned'
+                ? isEn
+                  ? 'All Mastered!'
+                  : 'Tout est maîtrisé !'
+                : isEn
+                  ? 'No phrases'
+                  : 'Aucune phrase'}
           </Text>
           <Text style={[styles.completedSub, { color: themeColors.textSecondary }]}>
-            {isEn
-              ? 'No phrases found for this selected level.'
-              : 'Aucune phrase trouvée pour ce niveau de sélection.'}
+            {studyFilter === 'review'
+              ? isEn
+                ? 'No phrases are currently marked for review. Study all cards or unlearned cards instead.'
+                : "Vous n'avez aucune phrase en attente de révision. Étudiez toutes les cartes ou les nouvelles cartes."
+              : isEn
+                ? 'Switch back to All Cards to practice the full deck.'
+                : 'Revenez sur Toutes les cartes pour réviser le paquet complet.'}
           </Text>
+          {studyFilter !== 'all' && (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => applyConfiguration('ALL', 'all', isShuffled)}
+              style={[styles.restartBtn, { backgroundColor: themeColors.primary }]}
+            >
+              <Text style={styles.restartBtnText}>
+                {isEn ? 'Show All Cards' : 'Voir toutes les cartes'}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
       ) : isCompleted ? (
-        <View style={[styles.completedCard, { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder }]}>
+        <View
+          style={[
+            styles.completedCard,
+            { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder },
+          ]}
+        >
           <CheckCircle size={48} color="#16A34A" />
           <Text style={[styles.completedTitle, { color: themeColors.textPrimary }]}>
             {isEn ? 'Congratulations!' : 'Félicitations !'}
@@ -153,7 +367,7 @@ export const PhrasesFlashcardsView: React.FC = () => {
           >
             <RotateCcw size={16} color="#FFFFFF" />
             <Text style={styles.restartBtnText}>
-              {isEn ? 'Restart deck' : 'Recommencer la pile'}
+              {isEn ? 'Practice Again' : 'Recommencer la pile'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -223,9 +437,38 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     width: '100%',
   },
-  filterRow: {
+  studyFilterRow: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 8,
+    marginBottom: 8,
+    maxWidth: 440,
+    alignSelf: 'center',
+    width: '100%',
+  },
+  chipsScroll: {
+    flexDirection: 'row',
+    gap: 7,
+  },
+  studyChip: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  studyChipText: {
+    fontSize: 12,
+  },
+  shuffleBtn: {
+    width: 36,
+    height: 34,
+    borderRadius: 11,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterRow: {
     marginBottom: 12,
     maxWidth: 440,
     alignSelf: 'center',
@@ -297,10 +540,11 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   completedTitle: {
-    fontSize: 21,
+    fontSize: 20,
     fontWeight: '900',
     marginTop: 14,
     marginBottom: 6,
+    textAlign: 'center',
   },
   completedSub: {
     fontSize: 13.5,

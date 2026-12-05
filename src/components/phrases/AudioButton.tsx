@@ -18,7 +18,7 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   size = 20,
   color,
 }) => {
-  const { themeColors, settings } = useApp();
+  const { themeColors, settings, isEn } = useApp();
   const [isPlaying, setIsPlaying] = useState(false);
 
   const handlePress = async () => {
@@ -40,7 +40,10 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
   return (
     <TouchableOpacity
       accessibilityRole="button"
-      accessibilityLabel={`Écouter la prononciation en ${lang}`}
+      accessibilityLabel={
+        isEn ? `Listen to ${lang} pronunciation` : `Écouter la prononciation en ${lang}`
+      }
+      hitSlop={8}
       onPress={handlePress}
       activeOpacity={0.7}
       style={[
@@ -58,8 +61,10 @@ export const AudioButton: React.FC<AudioButtonProps> = ({
 
 const styles = StyleSheet.create({
   button: {
-    padding: 7,
-    borderRadius: 20,
+    minWidth: 36,
+    minHeight: 36,
+    padding: 8,
+    borderRadius: 18,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

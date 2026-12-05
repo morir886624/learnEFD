@@ -7,12 +7,14 @@ interface SearchBarProps {
   value: string;
   onChangeText: (text: string) => void;
   placeholder?: string;
+  autoFocus?: boolean;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onChangeText,
   placeholder,
+  autoFocus = false,
 }) => {
   const { themeColors, isEn } = useApp();
   const [isFocused, setIsFocused] = useState(false);
@@ -49,6 +51,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         placeholder={resolvedPlaceholder}
         placeholderTextColor={themeColors.textMuted}
         autoCorrect={false}
+        autoFocus={autoFocus}
         clearButtonMode="while-editing"
       />
       {value.length > 0 && (

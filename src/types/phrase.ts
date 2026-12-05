@@ -41,4 +41,6 @@ export interface UserStats {
   reviewPhraseIds: string[];
   quizHighScore: number;
   totalQuizzesTaken: number;
+  dailyActionsCount?: number;
+  dailyGoalDate?: string | null;
 }

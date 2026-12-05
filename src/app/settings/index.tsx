@@ -20,6 +20,8 @@ import {
   Sparkles,
   ChevronRight,
   Globe,
+  Target,
+  Compass,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../../context/AppContext';
@@ -67,6 +69,7 @@ export default function SettingsScreen() {
     updateSettings,
     targetLanguage,
     setTargetLanguage,
+    reopenOnboarding,
     isEn,
   } = useApp();
 
@@ -108,6 +111,37 @@ export default function SettingsScreen() {
   const handleSpeedSelect = (rate: number) => {
     updateSettings({ speechRate: rate });
   };
+
+  const handleSelectDailyGoal = async (target: number) => {
+    try {
+      Haptics.selectionAsync();
+    } catch {
+      // Ignore
+    }
+    await updateSettings({ dailyGoalTarget: target });
+  };
+
+  const handleReplayOnboarding = async () => {
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {
+      // Ignore
+    }
+    await reopenOnboarding();
+    router.replace('/onboarding');
+  };
+
+  const dailyGoalOptions = isEn
+    ? [
+        { label: 'Casual (3/day)', val: 3 },
+        { label: 'Regular (5/day)', val: 5 },
+        { label: 'Serious (10/day)', val: 10 },
+      ]
+    : [
+        { label: 'Doux (3/jour)', val: 3 },
+        { label: 'Régulier (5/jour)', val: 5 },
+        { label: 'Intensif (10/jour)', val: 10 },
+      ];
 
   const fontSizeOptions = isEn
     ? [
@@ -541,11 +575,11 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* SECTION 4: APPAREIL & CECRL */}
+        {/* DAILY HABIT GOAL */}
         <View style={styles.sectionTitleRow}>
-          <Smartphone size={16} color="#10B981" />
+          <Target size={16} color={themeColors.primary} />
           <Text style={[styles.sectionHeader, { color: themeColors.textMuted }]}>
-            {isEn ? 'DEVICE & CEFR LEVELS' : 'APPAREIL & NIVEAUX'}
+            {isEn ? 'DAILY LEARNING PACE' : 'OBJECTIF QUOTIDIEN'}
           </Text>
         </View>
 
@@ -555,6 +589,82 @@ export default function SettingsScreen() {
             { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder },
           ]}
         >
+          <Text style={[styles.rowTitle, { color: themeColors.textPrimary }]}>
+            {isEn ? 'Daily study target' : "Rythme d'apprentissage par jour"}
+          </Text>
+          <Text style={[styles.rowSubtitle, { color: themeColors.textSecondary, marginBottom: 12 }]}>
+            {isEn
+              ? 'Choose how many phrases, words, or lessons complete your daily goal'
+              : 'Nombre de phrases, mots ou leçons pour valider votre journée'}
+          </Text>
+
+          <View style={styles.speedRow}>
+            {dailyGoalOptions.map((opt) => {
+              const isSelected = (settings.dailyGoalTarget || 5) === opt.val;
+              return (
+                <TouchableOpacity
+                  key={opt.val}
+                  activeOpacity={0.8}
+                  onPress={() => handleSelectDailyGoal(opt.val)}
+                  style={[
+                    styles.speedPill,
+                    {
+                      backgroundColor: isSelected ? themeColors.primary : themeColors.surfaceSubtle,
+                      borderColor: isSelected ? themeColors.primary : themeColors.cardBorder,
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.speedPillText,
+                      { color: isSelected ? '#FFF' : themeColors.textPrimary },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
+        {/* SECTION 4: APPAREIL, VISITE GUIDÉE & CECRL */}
+        <View style={styles.sectionTitleRow}>
+          <Smartphone size={16} color="#10B981" />
+          <Text style={[styles.sectionHeader, { color: themeColors.textMuted }]}>
+            {isEn ? 'APP TOUR & DEVICE' : 'VISITE GUIDÉE & APPAREIL'}
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: themeColors.surface, borderColor: themeColors.cardBorder },
+          ]}
+        >
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={handleReplayOnboarding}
+            style={styles.row}
+          >
+            <View style={[styles.rowIconCircle, { backgroundColor: themeColors.primaryLight }]}>
+              <Compass size={20} color={themeColors.primary} />
+            </View>
+            <View style={styles.rowTextCol}>
+              <Text style={[styles.rowTitle, { color: themeColors.textPrimary }]}>
+                {isEn ? 'Replay Welcome Tour' : 'Revoir la présentation'}
+              </Text>
+              <Text style={[styles.rowSubtitle, { color: themeColors.textSecondary }]}>
+                {isEn
+                  ? 'View the 3-step introduction again (your progress stays intact)'
+                  : "Relancer les 3 pages d'accueil sans perdre votre progression"}
+              </Text>
+            </View>
+            <ChevronRight size={20} color={themeColors.textMuted} />
+          </TouchableOpacity>
+
+          <View style={[styles.divider, { backgroundColor: themeColors.cardBorder }]} />
+
           <View style={styles.row}>
             <View style={[styles.rowIconCircle, { backgroundColor: 'rgba(16, 185, 129, 0.12)' }]}>
               <Smartphone size={20} color="#10B981" />

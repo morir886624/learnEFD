@@ -7,7 +7,7 @@ import {
   View,
 } from 'react-native';
 import { router } from 'expo-router';
-import { BookOpen } from 'lucide-react-native';
+import { BookOpen, SearchX } from 'lucide-react-native';
 import { useApp } from '../../context/AppContext';
 import { PHRASES } from '../../data/phrases';
 import { CATEGORIES } from '../../data/categories';
@@ -17,7 +17,13 @@ import { PhraseCard } from '../phrases/PhraseCard';
 
 const PAGE_SIZE = 25;
 
-export const PhrasesExplorerView: React.FC = () => {
+interface PhrasesExplorerViewProps {
+  autoFocusSearch?: boolean;
+}
+
+export const PhrasesExplorerView: React.FC<PhrasesExplorerViewProps> = ({
+  autoFocusSearch = false,
+}) => {
   const { themeColors, isEn } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -81,6 +87,7 @@ export const PhrasesExplorerView: React.FC = () => {
         <View style={{ flex: 1 }}>
           <SearchBar
             value={searchQuery}
+            autoFocus={autoFocusSearch}
             onChangeText={(txt) => {
               setSearchQuery(txt);
               setVisibleCount(PAGE_SIZE);
@@ -225,10 +232,46 @@ export const PhrasesExplorerView: React.FC = () => {
         </Text>
       </View>
 
-      {/* PHRASE CARDS LIST */}
-      {visiblePhrases.map((phrase: Phrase) => (
-        <PhraseCard key={phrase.id} phrase={phrase} />
-      ))}
+      {/* PHRASE CARDS LIST OR EMPTY STATE */}
+      {filteredPhrases.length === 0 ? (
+        <View
+          style={[
+            styles.emptyBox,
+            {
+              backgroundColor: themeColors.surface,
+              borderColor: themeColors.cardBorder,
+            },
+          ]}
+        >
+          <SearchX size={36} color={themeColors.textMuted} />
+          <Text style={[styles.emptyTitle, { color: themeColors.textPrimary }]}>
+            {isEn ? 'No matching phrases found' : 'Aucune phrase correspondante'}
+          </Text>
+          <Text style={[styles.emptySub, { color: themeColors.textMuted }]}>
+            {isEn
+              ? 'Try another search keyword or clear your active filters.'
+              : 'Essayez un autre mot-clé ou réinitialisez vos filtres.'}
+          </Text>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => {
+              setSearchQuery('');
+              setSelectedLevel('ALL');
+              setSelectedCategory('all');
+              setVisibleCount(PAGE_SIZE);
+            }}
+            style={[styles.resetFiltersBtn, { backgroundColor: themeColors.primary }]}
+          >
+            <Text style={styles.resetFiltersText}>
+              {isEn ? 'Reset filters' : 'Réinitialiser les filtres'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        visiblePhrases.map((phrase: Phrase) => (
+          <PhraseCard key={phrase.id} phrase={phrase} />
+        ))
+      )}
 
       {visibleCount < filteredPhrases.length && (
         <TouchableOpacity
@@ -326,5 +369,37 @@ const styles = StyleSheet.create({
   loadMoreText: {
     fontSize: 13,
     fontWeight: '800',
+  },
+  emptyBox: {
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginVertical: 10,
+  },
+  emptyTitle: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  emptySub: {
+    fontSize: 12.5,
+    textAlign: 'center',
+    lineHeight: 18,
+    maxWidth: 260,
+  },
+  resetFiltersBtn: {
+    marginTop: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 12,
+  },
+  resetFiltersText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
   },
 });

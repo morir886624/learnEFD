@@ -23,6 +23,7 @@ interface AppContextValue {
   onboardingSession: number;
   toggleFavorite: (phraseId: string) => Promise<void>;
   markPhrase: (phraseId: string, mastered: boolean) => Promise<void>;
+  togglePhraseMastered: (phraseId: string) => Promise<void>;
   recordQuizScore: (score: number) => Promise<void>;
   markGrammarLessonComplete: (lessonId: string) => Promise<void>;
   recordGrammarScore: (lessonId: string, score: number, total: number) => Promise<void>;
@@ -34,6 +35,7 @@ interface AppContextValue {
     options?: { restartOnboarding?: boolean }
   ) => Promise<void>;
   completeOnboarding: () => Promise<void>;
+  reopenOnboarding: () => Promise<void>;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   setFontSizeDelta: (delta: number) => Promise<void>;
 }
@@ -49,6 +51,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     themeMode: 'book',
     fontSizeDelta: 0,
     hasCompletedOnboarding: false,
+    dailyGoalTarget: 5,
   });
   const [stats, setStats] = useState<UserStats>({
     streakDays: 1,
@@ -57,6 +60,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     reviewPhraseIds: [],
     quizHighScore: 0,
     totalQuizzesTaken: 0,
+    dailyActionsCount: 0,
+    dailyGoalDate: null,
   });
   const [favorites, setFavorites] = useState<string[]>([]);
   const [grammarProgress, setGrammarProgress] = useState<GrammarUserProgress>({
@@ -109,29 +114,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setStats(updatedStats);
   };
 
+  const togglePhraseMastered = async (phraseId: string) => {
+    const updatedStats = await StorageService.togglePhraseMastered(phraseId);
+    setStats(updatedStats);
+  };
+
   const recordQuizScore = async (score: number) => {
     const updatedStats = await StorageService.recordQuizScore(score);
     setStats(updatedStats);
   };
 
   const markGrammarLessonComplete = async (lessonId: string) => {
+    const wasDone = grammarProgress.completedLessonIds.includes(lessonId);
     const updated = await StorageService.markGrammarLessonComplete(lessonId);
     setGrammarProgress(updated);
+    if (!wasDone) {
+      const updatedStats = await StorageService.recordDailyAction(1);
+      setStats(updatedStats);
+    }
   };
 
   const recordGrammarScore = async (lessonId: string, score: number, total: number) => {
     const updated = await StorageService.recordGrammarScore(lessonId, score, total);
     setGrammarProgress(updated);
+    const updatedStats = await StorageService.recordDailyAction(1);
+    setStats(updatedStats);
   };
 
   const markVocabularyWord = async (wordId: string, mastered: boolean) => {
+    const wasMastered = vocabularyProgress.masteredWordIds.includes(wordId);
     const updated = await StorageService.markVocabularyWordStatus(wordId, mastered);
     setVocabularyProgress(updated);
+    if (mastered && !wasMastered) {
+      const updatedStats = await StorageService.recordDailyAction(1);
+      setStats(updatedStats);
+    }
   };
 
   const recordVocabularyDeckScore = async (deckId: string, score: number, total: number) => {
     const updated = await StorageService.recordVocabularyDeckScore(deckId, score, total);
     setVocabularyProgress(updated);
+    const updatedStats = await StorageService.recordDailyAction(1);
+    setStats(updatedStats);
   };
 
   const updateSettings = async (partial: Partial<AppSettings>) => {
@@ -157,6 +181,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const completeOnboarding = async () => {
     await updateSettings({ hasCompletedOnboarding: true });
+  };
+
+  const reopenOnboarding = async () => {
+    await updateSettings({ hasCompletedOnboarding: false });
+    setOnboardingSession((prev) => prev + 1);
   };
 
   const setThemeMode = async (mode: ThemeMode) => {
@@ -192,6 +221,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         onboardingSession,
         toggleFavorite,
         markPhrase,
+        togglePhraseMastered,
         recordQuizScore,
         grammarProgress,
         markGrammarLessonComplete,
@@ -202,6 +232,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateSettings,
         setTargetLanguage,
         completeOnboarding,
+        reopenOnboarding,
         setThemeMode,
         setFontSizeDelta,
       }}

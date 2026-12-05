@@ -17,15 +17,25 @@ import { PracticeMode, ContentSource } from '../../components/practice/types';
 import { PracticeModeSwitcher } from '../../components/practice/PracticeModeSwitcher';
 import { PracticeContentSwitcher } from '../../components/practice/PracticeContentSwitcher';
 import { PhrasesExplorerView } from '../../components/practice/PhrasesExplorerView';
-import { PhrasesFlashcardsView } from '../../components/practice/PhrasesFlashcardsView';
+import {
+  PhrasesFlashcardsView,
+  FlashcardStudyFilter,
+} from '../../components/practice/PhrasesFlashcardsView';
 import { PhrasesQuizView } from '../../components/practice/PhrasesQuizView';
 import { FrenchVocabSection } from '../../components/practice/FrenchVocabSection';
 import { EnglishVocabSection } from '../../components/practice/EnglishVocabSection';
 
 export default function PracticeHubScreen() {
-  const { mode: initialMode, source: initialSource } = useLocalSearchParams<{
+  const {
+    mode: initialMode,
+    source: initialSource,
+    filter: filterParam,
+    focusSearch,
+  } = useLocalSearchParams<{
     mode?: string;
     source?: string;
+    filter?: string;
+    focusSearch?: string;
   }>();
 
   const { themeColors, stats, vocabularyProgress, isEn } = useApp();
@@ -173,8 +183,18 @@ export default function PracticeHubScreen() {
         {/* ACTIVE CONTENT VIEW */}
         {effectiveSource === 'phrases' && (
           <>
-            {activeMode === 'explorer' && <PhrasesExplorerView />}
-            {activeMode === 'flashcards' && <PhrasesFlashcardsView />}
+            {activeMode === 'explorer' && (
+              <PhrasesExplorerView autoFocusSearch={focusSearch === '1'} />
+            )}
+            {activeMode === 'flashcards' && (
+              <PhrasesFlashcardsView
+                initialFilter={
+                  filterParam === 'review' || filterParam === 'unlearned'
+                    ? (filterParam as FlashcardStudyFilter)
+                    : 'all'
+                }
+              />
+            )}
             {activeMode === 'quiz' && <PhrasesQuizView />}
           </>
         )}

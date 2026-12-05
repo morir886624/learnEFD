@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { RotateCw, RotateCcw, Sparkles, Volume2, CheckCircle2 } from 'lucide-react-native';
+import { RotateCw, RotateCcw, Sparkles, Volume2, CheckCircle2, Bookmark } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { Phrase } from '../../types/phrase';
 import { useApp } from '../../context/AppContext';
@@ -19,7 +19,16 @@ export const FlipCard: React.FC<FlipCardProps> = ({
   onMastered,
   onReview,
 }) => {
-  const { themeColors, settings, stats, fontSizeDelta, isEn } = useApp();
+  const {
+    themeColors,
+    isDark,
+    favorites,
+    toggleFavorite,
+    settings,
+    stats,
+    fontSizeDelta,
+    isEn,
+  } = useApp();
   const [isFlipped, setIsFlipped] = useState(false);
   const [animatedValue] = useState(() => new Animated.Value(0));
 
@@ -72,6 +81,25 @@ export const FlipCard: React.FC<FlipCardProps> = ({
 
   const isMastered = stats.masteredPhraseIds?.includes(phrase.id);
   const isReview = stats.reviewPhraseIds?.includes(phrase.id);
+  const isFav = favorites.includes(phrase.id);
+
+  const handleToggleFav = async (e?: any) => {
+    e?.stopPropagation?.();
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    } catch {
+      // Ignore
+    }
+    await toggleFavorite(phrase.id);
+  };
+
+  const masteredBadgeBg = isDark ? 'rgba(34, 197, 94, 0.18)' : '#DCFCE7';
+  const masteredBadgeBorder = isDark ? 'rgba(74, 222, 128, 0.4)' : '#86EFAC';
+  const masteredBadgeText = isDark ? '#86EFAC' : '#15803D';
+
+  const reviewBadgeBg = isDark ? 'rgba(239, 68, 68, 0.18)' : '#FEF2F2';
+  const reviewBadgeBorder = isDark ? 'rgba(248, 113, 113, 0.4)' : '#FECACA';
+  const reviewBadgeText = isDark ? '#FCA5A5' : '#DC2626';
 
   const frontText = isEn ? phrase.en : phrase.fr;
   const frontLang: 'en' | 'fr' = isEn ? 'en' : 'fr';
@@ -115,11 +143,11 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                 <View
                   style={[
                     styles.statusBadge,
-                    { backgroundColor: '#DCFCE7', borderColor: '#86EFAC' },
+                    { backgroundColor: masteredBadgeBg, borderColor: masteredBadgeBorder },
                   ]}
                 >
-                  <CheckCircle2 size={12} color="#15803D" />
-                  <Text style={[styles.statusBadgeText, { color: '#15803D' }]}>
+                  <CheckCircle2 size={12} color={masteredBadgeText} />
+                  <Text style={[styles.statusBadgeText, { color: masteredBadgeText }]}>
                     {isEn ? 'Mastered' : 'Maîtrisé'}
                   </Text>
                 </View>
@@ -128,34 +156,55 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                 <View
                   style={[
                     styles.statusBadge,
-                    { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
+                    { backgroundColor: reviewBadgeBg, borderColor: reviewBadgeBorder },
                   ]}
                 >
-                  <RotateCcw size={12} color="#DC2626" />
-                  <Text style={[styles.statusBadgeText, { color: '#DC2626' }]}>
+                  <RotateCcw size={12} color={reviewBadgeText} />
+                  <Text style={[styles.statusBadgeText, { color: reviewBadgeText }]}>
                     {isEn ? 'To review' : 'À réviser'}
                   </Text>
                 </View>
               )}
             </View>
 
-            <TouchableOpacity
-              onPress={(e) => {
-                e?.stopPropagation?.();
-                playAudio(frontText, frontLang);
-              }}
-              style={[styles.audioPill, { backgroundColor: themeColors.primaryLight }]}
-              activeOpacity={0.7}
-              accessibilityRole="button"
-              accessibilityLabel={
-                isEn ? 'Listen to English pronunciation' : 'Écouter la prononciation en français'
-              }
-            >
-              <Volume2 size={16} color={themeColors.primary} />
-              <Text style={[styles.audioPillText, { color: themeColors.primary }]}>
-                {isEn ? 'Listen' : 'Écouter'}
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.headerRightGroup}>
+              <TouchableOpacity
+                onPress={handleToggleFav}
+                hitSlop={8}
+                style={styles.bookmarkBtn}
+                accessibilityRole="button"
+                accessibilityLabel={isEn ? 'Save to favorites' : 'Enregistrer en favori'}
+              >
+                <Bookmark
+                  size={19}
+                  color={isFav ? '#E11D48' : themeColors.textMuted}
+                  fill={isFav ? '#E11D48' : 'transparent'}
+                />
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={(e) => {
+                  e?.stopPropagation?.();
+                  playAudio(frontText, frontLang);
+                }}
+                style={[styles.audioPill, { backgroundColor: themeColors.primaryLight }]}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isEn ? 'Listen to English pronunciation' : 'Écouter la prononciation en français'
+                }
+              >
+                <Volume2 size={16} color={isDark ? '#C7D2FE' : themeColors.primary} />
+                <Text
+                  style={[
+                    styles.audioPillText,
+                    { color: isDark ? '#C7D2FE' : themeColors.primary },
+                  ]}
+                >
+                  {isEn ? 'Listen' : 'Écouter'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           <View style={styles.centerContent}>
@@ -206,11 +255,11 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                 <View
                   style={[
                     styles.statusBadge,
-                    { backgroundColor: '#DCFCE7', borderColor: '#86EFAC' },
+                    { backgroundColor: masteredBadgeBg, borderColor: masteredBadgeBorder },
                   ]}
                 >
-                  <CheckCircle2 size={12} color="#15803D" />
-                  <Text style={[styles.statusBadgeText, { color: '#15803D' }]}>
+                  <CheckCircle2 size={12} color={masteredBadgeText} />
+                  <Text style={[styles.statusBadgeText, { color: masteredBadgeText }]}>
                     {isEn ? 'Mastered' : 'Maîtrisé'}
                   </Text>
                 </View>
@@ -219,22 +268,43 @@ export const FlipCard: React.FC<FlipCardProps> = ({
                 <View
                   style={[
                     styles.statusBadge,
-                    { backgroundColor: '#FEF2F2', borderColor: '#FECACA' },
+                    { backgroundColor: reviewBadgeBg, borderColor: reviewBadgeBorder },
                   ]}
                 >
-                  <RotateCcw size={12} color="#DC2626" />
-                  <Text style={[styles.statusBadgeText, { color: '#DC2626' }]}>
+                  <RotateCcw size={12} color={reviewBadgeText} />
+                  <Text style={[styles.statusBadgeText, { color: reviewBadgeText }]}>
                     {isEn ? 'To review' : 'À réviser'}
                   </Text>
                 </View>
               )}
             </View>
 
-            <View style={[styles.revealedBadge, { backgroundColor: themeColors.accentLight }]}>
-              <Sparkles size={14} color={themeColors.accent} />
-              <Text style={[styles.revealedText, { color: themeColors.accent }]}>
-                {isEn ? 'Translation' : 'Traduction'}
-              </Text>
+            <View style={styles.headerRightGroup}>
+              <TouchableOpacity
+                onPress={handleToggleFav}
+                hitSlop={8}
+                style={styles.bookmarkBtn}
+                accessibilityRole="button"
+                accessibilityLabel={isEn ? 'Save to favorites' : 'Enregistrer en favori'}
+              >
+                <Bookmark
+                  size={19}
+                  color={isFav ? '#E11D48' : themeColors.textMuted}
+                  fill={isFav ? '#E11D48' : 'transparent'}
+                />
+              </TouchableOpacity>
+
+              <View style={[styles.revealedBadge, { backgroundColor: themeColors.accentLight }]}>
+                <Sparkles size={14} color={isDark ? '#6EE7B7' : themeColors.accent} />
+                <Text
+                  style={[
+                    styles.revealedText,
+                    { color: isDark ? '#6EE7B7' : themeColors.accent },
+                  ]}
+                >
+                  {isEn ? 'Translation' : 'Traduction'}
+                </Text>
+              </View>
             </View>
           </View>
 
@@ -339,12 +409,15 @@ export const FlipCard: React.FC<FlipCardProps> = ({
           activeOpacity={0.8}
           style={[
             styles.actionBtn,
-            styles.actionBtnReview,
-            isReview && styles.actionBtnActiveReview,
+            {
+              backgroundColor: reviewBadgeBg,
+              borderColor: isReview ? '#F87171' : reviewBadgeBorder,
+              borderWidth: isReview ? 2 : 1.5,
+            },
           ]}
         >
-          <RotateCcw size={17} color="#DC2626" />
-          <Text style={[styles.actionBtnText, { color: '#DC2626' }]}>
+          <RotateCcw size={17} color={reviewBadgeText} />
+          <Text style={[styles.actionBtnText, { color: reviewBadgeText }]}>
             {isEn ? 'Review' : 'À revoir'}
           </Text>
         </TouchableOpacity>
@@ -354,12 +427,15 @@ export const FlipCard: React.FC<FlipCardProps> = ({
           activeOpacity={0.8}
           style={[
             styles.actionBtn,
-            styles.actionBtnMastered,
-            isMastered && styles.actionBtnActiveMastered,
+            {
+              backgroundColor: masteredBadgeBg,
+              borderColor: isMastered ? '#4ADE80' : masteredBadgeBorder,
+              borderWidth: isMastered ? 2 : 1.5,
+            },
           ]}
         >
-          <CheckCircle2 size={17} color="#16A34A" />
-          <Text style={[styles.actionBtnText, { color: '#16A34A' }]}>
+          <CheckCircle2 size={17} color={masteredBadgeText} />
+          <Text style={[styles.actionBtnText, { color: masteredBadgeText }]}>
             {isEn ? 'Got it!' : 'Je connais !'}
           </Text>
         </TouchableOpacity>
@@ -419,6 +495,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     flexShrink: 1,
+  },
+  headerRightGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 0,
+  },
+  bookmarkBtn: {
+    padding: 4,
   },
   statusBadge: {
     flexDirection: 'row',

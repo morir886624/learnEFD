@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Bookmark, Info } from 'lucide-react-native';
+import { Bookmark, CheckCircle2, Info } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { Phrase } from '../../types/phrase';
 import { useApp } from '../../context/AppContext';
@@ -14,7 +14,17 @@ interface PhraseCardProps {
 }
 
 export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, isCompact = false }) => {
-  const { themeColors, favorites, toggleFavorite, settings, stats, fontSizeDelta, isEn } = useApp();
+  const {
+    themeColors,
+    isDark,
+    favorites,
+    toggleFavorite,
+    togglePhraseMastered,
+    settings,
+    stats,
+    fontSizeDelta,
+    isEn,
+  } = useApp();
   const isFav = favorites.includes(phrase.id);
   const isMastered = stats.masteredPhraseIds.includes(phrase.id);
 
@@ -25,6 +35,19 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, isCompact = fals
       // Ignore
     }
     await toggleFavorite(phrase.id);
+  };
+
+  const handleToggleMastered = async () => {
+    try {
+      if (!isMastered) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      } else {
+        Haptics.selectionAsync();
+      }
+    } catch {
+      // Ignore
+    }
+    await togglePhraseMastered(phrase.id);
   };
 
   return (
@@ -41,35 +64,88 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, isCompact = fals
       <View style={styles.headerRow}>
         <View style={styles.badgeGroup}>
           <LevelBadge level={phrase.level} />
-          {isMastered && (
-            <View style={[styles.masteredPill, { backgroundColor: themeColors.accentLight }]}>
-              <Text style={[styles.masteredText, { color: themeColors.accent }]}>
-                {isEn ? '✓ Mastered' : '✓ Maîtrisé'}
-              </Text>
-            </View>
-          )}
         </View>
 
-        <TouchableOpacity
-          onPress={handleToggleFav}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          style={styles.favBtn}
-          accessibilityLabel={
-            isFav
-              ? isEn
-                ? 'Remove from favorites'
-                : 'Retirer des favoris'
-              : isEn
-                ? 'Add to favorites'
-                : 'Ajouter aux favoris'
-          }
-        >
-          <Bookmark
-            size={22}
-            color={isFav ? '#E11D48' : themeColors.textMuted}
-            fill={isFav ? '#E11D48' : 'transparent'}
-          />
-        </TouchableOpacity>
+        <View style={styles.actionsGroup}>
+          <TouchableOpacity
+            onPress={handleToggleMastered}
+            activeOpacity={0.78}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={
+              isMastered
+                ? isEn
+                  ? 'Mark as unlearned'
+                  : 'Marquer comme non maîtrisé'
+                : isEn
+                  ? 'Mark phrase as mastered'
+                  : 'Marquer la phrase comme maîtrisée'
+            }
+            style={[
+              styles.masterBtn,
+              {
+                backgroundColor: isMastered
+                  ? themeColors.accentLight
+                  : themeColors.surfaceSubtle,
+                borderColor: isMastered
+                  ? themeColors.accent
+                  : themeColors.cardBorder,
+              },
+            ]}
+          >
+            <CheckCircle2
+              size={14}
+              color={
+                isMastered
+                  ? isDark
+                    ? '#6EE7B7'
+                    : themeColors.accent
+                  : themeColors.textMuted
+              }
+            />
+            <Text
+              style={[
+                styles.masterBtnText,
+                {
+                  color: isMastered
+                    ? isDark
+                      ? '#6EE7B7'
+                      : themeColors.accent
+                    : themeColors.textSecondary,
+                },
+              ]}
+            >
+              {isMastered
+                ? isEn
+                  ? 'Mastered'
+                  : 'Maîtrisé'
+                : isEn
+                  ? 'Mark learned'
+                  : 'Appris'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={handleToggleFav}
+            hitSlop={10}
+            style={styles.favBtn}
+            accessibilityLabel={
+              isFav
+                ? isEn
+                  ? 'Remove from favorites'
+                  : 'Retirer des favoris'
+                : isEn
+                  ? 'Add to favorites'
+                  : 'Ajouter aux favoris'
+            }
+          >
+            <Bookmark
+              size={21}
+              color={isFav ? '#E11D48' : themeColors.textMuted}
+              fill={isFav ? '#E11D48' : 'transparent'}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Chosen European Language: Français OR English */}
@@ -146,7 +222,7 @@ export const PhraseCard: React.FC<PhraseCardProps> = ({ phrase, isCompact = fals
 
         {/* Phonetic Pronunciation */}
         {settings.showPhonetics && phrase.dariPhonetic && (
-          <View style={styles.phoneticContainer}>
+          <View style={[styles.phoneticContainer, { borderTopColor: themeColors.cardBorder }]}>
             <Text style={[styles.phoneticLabel, { color: themeColors.textMuted }]}>
               {isEn ? 'Pronunciation:' : 'Prononciation :'}
             </Text>
@@ -193,12 +269,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  masteredPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 12,
+  actionsGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
-  masteredText: {
+  masterBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  masterBtnText: {
     fontSize: 11,
     fontWeight: '700',
   },
@@ -256,7 +341,6 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingTop: 6,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(0,0,0,0.08)',
   },
   phoneticLabel: {
     fontSize: 11,

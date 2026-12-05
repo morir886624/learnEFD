@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   Award,
   BookOpen,
@@ -9,7 +9,9 @@ import {
   Sparkles,
   Volume2,
 } from 'lucide-react-native';
+import * as Haptics from 'expo-haptics';
 import { ThemeColors } from '../../theme/colors';
+import { SpeechService } from '../../services/speech';
 import { AppLogo } from '../common/AppLogo';
 
 interface SlideVisualProps {
@@ -68,17 +70,40 @@ export function OnboardingWelcomeVisual({ themeColors, isDark, isEn }: SlideVisu
         <AppLogo size={62} />
       </View>
 
-      {/* Featured Dari Quote & Translation */}
-      <View style={styles.quoteBlock}>
+      {/* Featured Dari Quote & Interactive Audio Translation */}
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() => {
+          try {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          } catch {
+            // Ignore
+          }
+          SpeechService.speak(
+            isEn
+              ? 'Reading opens the doors of an infinite world.'
+              : "Lire ouvre les portes d'un monde infini.",
+            isEn ? 'en' : 'fr'
+          );
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={
+          isEn ? 'Tap to listen to pronunciation' : 'Touchez pour écouter la prononciation'
+        }
+        style={styles.quoteBlock}
+      >
         <Text style={[styles.dariQuote, { color: themeColors.textPrimary }]}>
           خوانش درهای یک جهان نامحدود را می‌گشاید.
         </Text>
-        <Text style={[styles.quoteTranslation, { color: themeColors.textSecondary }]}>
-          {isEn
-            ? '“Reading opens the doors of an infinite world”'
-            : "« Lire ouvre les portes d'un monde infini »"}
-        </Text>
-      </View>
+        <View style={styles.quoteListenRow}>
+          <Volume2 size={13} color={pillText} />
+          <Text style={[styles.quoteTranslation, { color: themeColors.textSecondary }]}>
+            {isEn
+              ? '“Reading opens the doors of an infinite world”'
+              : "« Lire ouvre les portes d'un monde infini »"}
+          </Text>
+        </View>
+      </TouchableOpacity>
 
       {/* 3 Feature Pills (2 top + 1 bottom, matching Frame 1) */}
       <View style={styles.chipsStack}>
@@ -445,6 +470,12 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     textAlign: 'center',
     lineHeight: 18,
+  },
+  quoteListenRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
   },
   chipsStack: {
     alignItems: 'center',

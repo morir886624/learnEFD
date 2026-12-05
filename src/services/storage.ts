@@ -34,6 +34,7 @@ export interface AppSettings {
   themeMode: ThemeMode;
   fontSizeDelta: number;
   hasCompletedOnboarding: boolean;
+  dailyGoalTarget: number;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -44,6 +45,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   themeMode: 'book',
   fontSizeDelta: 0,
   hasCompletedOnboarding: false,
+  dailyGoalTarget: 5,
 };
 
 const DEFAULT_STATS: UserStats = {
@@ -53,6 +55,8 @@ const DEFAULT_STATS: UserStats = {
   reviewPhraseIds: [],
   quizHighScore: 0,
   totalQuizzesTaken: 0,
+  dailyActionsCount: 0,
+  dailyGoalDate: new Date().toISOString().split('T')[0],
 };
 
 export const StorageService = {
@@ -83,8 +87,9 @@ export const StorageService = {
       if (!data) return DEFAULT_STATS;
       const stats: UserStats = JSON.parse(data);
 
-      // Check daily streak
+      // Check daily streak & daily goal reset
       const today = new Date().toISOString().split('T')[0];
+      let dirty = false;
       if (stats.lastStudyDate && stats.lastStudyDate !== today) {
         const last = new Date(stats.lastStudyDate);
         const curr = new Date(today);
@@ -95,6 +100,14 @@ export const StorageService = {
           stats.streakDays = 1;
         }
         stats.lastStudyDate = today;
+        dirty = true;
+      }
+      if (stats.dailyGoalDate !== today) {
+        stats.dailyGoalDate = today;
+        stats.dailyActionsCount = 0;
+        dirty = true;
+      }
+      if (dirty) {
         await AsyncStorage.setItem(KEYS.STATS, JSON.stringify(stats));
       }
       return stats;
@@ -103,11 +116,28 @@ export const StorageService = {
     }
   },
 
+  async recordDailyAction(amount = 1): Promise<UserStats> {
+    const stats = await this.getStats();
+    const today = new Date().toISOString().split('T')[0];
+    if (stats.dailyGoalDate !== today) {
+      stats.dailyGoalDate = today;
+      stats.dailyActionsCount = amount;
+    } else {
+      stats.dailyActionsCount = (stats.dailyActionsCount || 0) + amount;
+    }
+    await AsyncStorage.setItem(KEYS.STATS, JSON.stringify(stats));
+    return stats;
+  },
+
   async markPhraseStatus(phraseId: string, mastered: boolean): Promise<UserStats> {
     const stats = await this.getStats();
+    const wasMastered = stats.masteredPhraseIds.includes(phraseId);
     if (mastered) {
       stats.masteredPhraseIds = Array.from(new Set([...stats.masteredPhraseIds, phraseId]));
       stats.reviewPhraseIds = stats.reviewPhraseIds.filter((id) => id !== phraseId);
+      if (!wasMastered) {
+        stats.dailyActionsCount = (stats.dailyActionsCount || 0) + 1;
+      }
     } else {
       stats.reviewPhraseIds = Array.from(new Set([...stats.reviewPhraseIds, phraseId]));
       stats.masteredPhraseIds = stats.masteredPhraseIds.filter((id) => id !== phraseId);
@@ -116,9 +146,24 @@ export const StorageService = {
     return stats;
   },
 
+  async togglePhraseMastered(phraseId: string): Promise<UserStats> {
+    const stats = await this.getStats();
+    const isCurrentlyMastered = stats.masteredPhraseIds.includes(phraseId);
+    if (isCurrentlyMastered) {
+      stats.masteredPhraseIds = stats.masteredPhraseIds.filter((id) => id !== phraseId);
+    } else {
+      stats.masteredPhraseIds = [...stats.masteredPhraseIds, phraseId];
+      stats.reviewPhraseIds = stats.reviewPhraseIds.filter((id) => id !== phraseId);
+      stats.dailyActionsCount = (stats.dailyActionsCount || 0) + 1;
+    }
+    await AsyncStorage.setItem(KEYS.STATS, JSON.stringify(stats));
+    return stats;
+  },
+
   async recordQuizScore(score: number): Promise<UserStats> {
     const stats = await this.getStats();
     stats.totalQuizzesTaken += 1;
+    stats.dailyActionsCount = (stats.dailyActionsCount || 0) + 1;
     if (score > stats.quizHighScore) {
       stats.quizHighScore = score;
     }
@@ -144,6 +189,10 @@ export const StorageService = {
         darkMode: themeMode === 'dark',
         fontSizeDelta: typeof parsed.fontSizeDelta === 'number' ? parsed.fontSizeDelta : 0,
         hasCompletedOnboarding: Boolean(parsed.hasCompletedOnboarding),
+        dailyGoalTarget:
+          typeof parsed.dailyGoalTarget === 'number' && parsed.dailyGoalTarget > 0
+            ? parsed.dailyGoalTarget
+            : 5,
       };
     } catch {
       return DEFAULT_SETTINGS;

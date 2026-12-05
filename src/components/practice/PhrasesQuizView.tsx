@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Award, CheckCircle2, RotateCcw, Volume2, XCircle } from 'lucide-react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Award, Bookmark, CheckCircle2, RotateCcw, Volume2, XCircle } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../../context/AppContext';
 import { PHRASES } from '../../data/phrases';
@@ -71,11 +71,20 @@ function generateQuizQuestions(
 }
 
 export const PhrasesQuizView: React.FC = () => {
-  const { themeColors, recordQuizScore, settings, targetLanguage, isEn } = useApp();
+  const {
+    themeColors,
+    isDark,
+    favorites,
+    toggleFavorite,
+    recordQuizScore,
+    settings,
+    targetLanguage,
+    isEn,
+  } = useApp();
 
-  const [selectedLevel, setSelectedLevel] = useState<Level | 'ALL'>('B1');
+  const [selectedLevel, setSelectedLevel] = useState<Level | 'ALL'>('A1');
   const [questions, setQuestions] = useState<Question[]>(() =>
-    generateQuizQuestions('B1', settings.showPhonetics, targetLanguage)
+    generateQuizQuestions('A1', settings.showPhonetics, targetLanguage)
   );
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState<number | null>(null);
@@ -148,35 +157,37 @@ export const PhrasesQuizView: React.FC = () => {
     <View style={styles.container}>
       {/* LEVEL SELECTOR */}
       <View style={styles.levelRow}>
-        {(['ALL', 'A1', 'A2', 'B1', 'B2'] as const).map((lvl) => {
-          const isSelected = selectedLevel === lvl;
-          return (
-            <TouchableOpacity
-              key={lvl}
-              activeOpacity={0.8}
-              onPress={() => handleSelectLevel(lvl)}
-              style={[
-                styles.levelChip,
-                {
-                  backgroundColor: isSelected ? themeColors.primary : themeColors.surface,
-                  borderColor: isSelected ? themeColors.primary : themeColors.cardBorder,
-                },
-              ]}
-            >
-              <Text
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.levelChipsScroll}>
+          {(['A1', 'A2', 'B1', 'B2', 'ALL'] as const).map((lvl) => {
+            const isSelected = selectedLevel === lvl;
+            return (
+              <TouchableOpacity
+                key={lvl}
+                activeOpacity={0.8}
+                onPress={() => handleSelectLevel(lvl)}
                 style={[
-                  styles.levelChipText,
+                  styles.levelChip,
                   {
-                    color: isSelected ? '#FFFFFF' : themeColors.textSecondary,
-                    fontWeight: isSelected ? '800' : '600',
+                    backgroundColor: isSelected ? themeColors.primary : themeColors.surface,
+                    borderColor: isSelected ? themeColors.primary : themeColors.cardBorder,
                   },
                 ]}
               >
-                {lvl === 'ALL' ? (isEn ? 'All Levels' : 'Tous Niveaux') : lvl}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+                <Text
+                  style={[
+                    styles.levelChipText,
+                    {
+                      color: isSelected ? '#FFFFFF' : themeColors.textSecondary,
+                      fontWeight: isSelected ? '800' : '600',
+                    },
+                  ]}
+                >
+                  {lvl === 'ALL' ? (isEn ? 'All Levels' : 'Tous Niveaux') : lvl}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
       </View>
 
       {/* QUIZ INTERFACE */}
@@ -265,14 +276,36 @@ export const PhrasesQuizView: React.FC = () => {
             >
               <View style={styles.promptMeta}>
                 <LevelBadge level={currentQuestion.phrase.level} />
-                <Text style={[styles.langPromptLabel, { color: themeColors.textMuted }]}>
-                  {isEn ? 'Translate into ' : 'Traduire en '}
-                  {currentQuestion.targetLang === 'dari'
-                    ? 'دری (Dari)'
-                    : currentQuestion.targetLang === 'en'
-                      ? 'English'
-                      : 'Français'}
-                </Text>
+                <View style={styles.promptMetaRight}>
+                  <Text style={[styles.langPromptLabel, { color: themeColors.textMuted }]}>
+                    {isEn ? 'Translate into ' : 'Traduire en '}
+                    {currentQuestion.targetLang === 'dari'
+                      ? 'دری (Dari)'
+                      : currentQuestion.targetLang === 'en'
+                        ? 'English'
+                        : 'Français'}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => toggleFavorite(currentQuestion.phrase.id)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={isEn ? 'Bookmark phrase' : 'Ajouter aux favoris'}
+                  >
+                    <Bookmark
+                      size={18}
+                      color={
+                        favorites.includes(currentQuestion.phrase.id)
+                          ? '#E11D48'
+                          : themeColors.textMuted
+                      }
+                      fill={
+                        favorites.includes(currentQuestion.phrase.id)
+                          ? '#E11D48'
+                          : 'transparent'
+                      }
+                    />
+                  </TouchableOpacity>
+                </View>
               </View>
 
               <View style={styles.promptTextRow}>
@@ -315,13 +348,13 @@ export const PhrasesQuizView: React.FC = () => {
 
                 if (showResult) {
                   if (isCorrect) {
-                    optBg = '#DCFCE7';
+                    optBg = isDark ? 'rgba(34, 197, 94, 0.18)' : '#DCFCE7';
                     optBorder = '#16A34A';
-                    optTextColor = '#15803D';
+                    optTextColor = isDark ? '#86EFAC' : '#15803D';
                   } else if (isSelected) {
-                    optBg = '#FEE2E2';
+                    optBg = isDark ? 'rgba(239, 68, 68, 0.18)' : '#FEE2E2';
                     optBorder = '#EF4444';
-                    optTextColor = '#B91C1C';
+                    optTextColor = isDark ? '#FCA5A5' : '#B91C1C';
                   }
                 }
 
@@ -400,9 +433,11 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   levelRow: {
+    marginBottom: 12,
+  },
+  levelChipsScroll: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 12,
   },
   levelChip: {
     paddingHorizontal: 13,
@@ -458,6 +493,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 10,
+  },
+  promptMetaRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   langPromptLabel: {
     fontSize: 11,
